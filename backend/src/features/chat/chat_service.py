@@ -83,9 +83,10 @@ def get_recent_conversation(
 
     messages.reverse()
 
-    return "\n".join(
-        f"{message.owner.value}: {message.content}" for message in messages
-    )
+    lines = []
+    for message in messages:
+        lines.append(f"{message.owner.value}: {message.content}")
+    return "\n".join(lines)
 
 
 def answer_question(
@@ -233,7 +234,9 @@ def get_relevant_chunks(
         scores, key=lambda chunk_id: scores[chunk_id], reverse=True
     )
 
-    candidates = [chunks[chunk_id] for chunk_id in ranked_chunk_ids[:candidate_limit]]
+    candidates = []
+    for chunk_id in ranked_chunk_ids[:candidate_limit]:
+        candidates.append(chunks[chunk_id])
 
     return rerank_chunks(message, candidates, limit=limit)
 
@@ -287,30 +290,43 @@ def get_relevant_chunks_by_keywords(
 
 
 def get_ai_response(content: str, chunks: list[Chunk]):
-    context = "\n\n".join(
-        [f"[Source {i + 1}]\n {chunk.content}" for i, chunk in enumerate(chunks)]
-    )
+    sources = []
+    for number, chunk in enumerate(chunks, 1):
+        sources.append(f"[Source {number}]\n {chunk.content}")
+    context = "\n\n".join(sources)
 
     prompt = f"""
 You are a helpful assistant that answers questions using the user's documents.
 
-Answer the user's question directly, naturally, and conversationally, as if speaking to the user.
+Answer the user's question directly, naturally, and conversationally, as if speaking \
+to the user.
 
 STRICT RULES:
-1. Use ONLY information explicitly supported by the provided context. Do not use general knowledge or invent facts.
-2. First determine whether the context contains sufficient information to answer the question.
-3. If sufficient information exists, answer the specific question concisely and directly.
+1. Use ONLY information explicitly supported by the provided context. Do not use \
+general knowledge or invent facts.
+2. First determine whether the context contains sufficient information to answer the \
+question.
+3. If sufficient information exists, answer the specific question concisely and \
+directly.
 4. If the context does not contain sufficient information, respond with exactly:
    {NO_CONTEXT_RESPONSE}
-5. Never provide a partial answer, speculation, or suggestions unsupported by the context.
+5. Never provide a partial answer, speculation, or suggestions unsupported by the \
+context.
 6. Never include the fallback response alongside an answer.
-7. Do not assume a question is answerable merely because related keywords appear in the context.
-8. Do not describe, summarise, or introduce the context. Use it to answer the question, not as the subject of your response.
-9. Avoid phrases such as "The context provides information...", "Based on the provided context...", "According to the documents..." or "These suggestions are directly based on the information given".
+7. Do not assume a question is answerable merely because related keywords appear in \
+the context.
+8. Do not describe, summarise, or introduce the context. Use it to answer the \
+question, not as the subject of your response.
+9. Avoid phrases such as "The context provides information...", "Based on the provided \
+context...", "According to the documents..." or "These suggestions are directly based \
+on the information given".
 10. Do not repeat the question or explain your reasoning.
-11. Use a natural tone and everyday language. Avoid unnecessarily formal wording, repetitive introductions, and generic conclusions.
-12. Use bullet points only when they make the answer easier to read. Otherwise, prefer short paragraphs.
-13. Include relevant details from the context without listing every available detail when a shorter answer is sufficient.
+11. Use a natural tone and everyday language. Avoid unnecessarily formal wording, \
+repetitive introductions, and generic conclusions.
+12. Use bullet points only when they make the answer easier to read. Otherwise, prefer \
+short paragraphs.
+13. Include relevant details from the context without listing every available detail \
+when a shorter answer is sufficient.
 
 User question:
 {content}
