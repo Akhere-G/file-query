@@ -1,4 +1,5 @@
 from pydantic import field_validator, model_validator
+
 from src.features.files.file_model import FileStatus
 from src.schemas import BaseModel
 from src.settings import settings
@@ -8,7 +9,9 @@ MAX_USER_STORAGE = settings.MAX_USER_STORAGE
 
 accepted_mime_types = {
     "application/msword": (".doc",),
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (".docx",),
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (
+        ".docx",
+    ),
     "text/plain": (".txt",),
     "application/pdf": (".pdf",),
     "text/csv": (".csv",),

@@ -1,11 +1,13 @@
 import logging
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy.exc import SQLAlchemyError
+
+from src.database import register_models
 from src.exceptions import AppError
 from src.features.auth import user_routes
 from src.features.chat import chat_routes
@@ -55,12 +57,6 @@ def create_exception_handlers(app: FastAPI):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"detail": "Something went wrong. Please try again."},
         )
-
-
-def register_models():
-    from src.features.auth.user_model import User
-    from src.features.chat.message_model import Citation, Message, MessageOwner
-    from src.features.files.file_model import Chunk, File, Project
 
 
 def configure_app(app: FastAPI):

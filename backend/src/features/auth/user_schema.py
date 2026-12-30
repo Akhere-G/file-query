@@ -1,5 +1,8 @@
-from pydantic import EmailStr, ConfigDict, Field, field_validator, BaseModel as Base
 import re
+
+from pydantic import BaseModel as Base
+from pydantic import EmailStr, Field, field_validator
+
 from src.schemas import BaseModel
 
 
@@ -19,7 +22,9 @@ class User(UserBase):
 
 class UserCreate(UserBase):
     password: str = Field(
-        min_length=8, max_length=128, description="Must be between 8 and 128 characters."
+        min_length=8,
+        max_length=128,
+        description="Must be between 8 and 128 characters.",
     )
 
     @field_validator("password")

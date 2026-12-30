@@ -20,7 +20,9 @@ def add_project_with_chunk(db, user_id, text="banana bread needs ripe bananas"):
     return project.id
 
 
-def upload_and_confirm(client, aws_fakes, headers, name, data, mime="text/plain", project_id=None):
+def upload_and_confirm(
+    client, aws_fakes, headers, name, data, mime="text/plain", project_id=None
+):
     url = "/api/files" + (f"?project_id={project_id}" if project_id else "")
     res = client.post(
         url, json=[{"name": name, "mimeType": mime, "size": len(data)}], headers=headers
@@ -28,7 +30,9 @@ def upload_and_confirm(client, aws_fakes, headers, name, data, mime="text/plain"
     assert res.status_code == 200, res.text
     file = res.json()["files"][0]
     aws_fakes.s3.put(file["key"], data)
-    confirm = client.post("/api/files/confirm", json=[{"id": file["id"]}], headers=headers)
+    confirm = client.post(
+        "/api/files/confirm", json=[{"id": file["id"]}], headers=headers
+    )
     return res.json()["projectId"], file["id"], confirm
 
 
@@ -39,7 +43,9 @@ def add_project(db, user_id, name="Project"):
     return project.id
 
 
-def add_file_with_chunks(db, project_id, texts, name="doc.md", embed=True, status=FileStatus.processed):
+def add_file_with_chunks(
+    db, project_id, texts, name="doc.md", embed=True, status=FileStatus.processed
+):
     """Insert a file and one chunk per text. `embed` uses the same bag-of-words embedder as
     the semantic fakes, so query/chunk similarity is deterministic."""
     from uuid import uuid4

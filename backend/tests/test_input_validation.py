@@ -12,7 +12,14 @@ PDF = "application/pdf"
 
 
 def register(**overrides):
-    return UserCreate(**{"username": "Ada", "email": "ada@example.com", "password": "Passw0rdTest", **overrides})
+    return UserCreate(
+        **{
+            "username": "Ada",
+            "email": "ada@example.com",
+            "password": "Passw0rdTest",
+            **overrides,
+        }
+    )
 
 
 class TestPasswordRules:
@@ -43,7 +50,10 @@ class TestEmail:
 
     def test_email_is_normalised_to_lower_case(self):
         assert register(email="Ada@Example.COM").email == "ada@example.com"
-        assert UserLogin(email="  Ada@Example.COM ", password="x").email == "ada@example.com"
+        assert (
+            UserLogin(email="  Ada@Example.COM ", password="x").email
+            == "ada@example.com"
+        )
 
 
 class TestMessages:
@@ -63,7 +73,9 @@ class TestMessages:
 
 class TestFileCreate:
     def make(self, **overrides):
-        return FileCreate(**{"name": "report.pdf", "mimeType": PDF, "size": 100, **overrides})
+        return FileCreate(
+            **{"name": "report.pdf", "mimeType": PDF, "size": 100, **overrides}
+        )
 
     def test_valid_file(self):
         assert self.make().name == "report.pdf"
@@ -82,12 +94,17 @@ class TestFileCreate:
         with pytest.raises(ValidationError):
             self.make(name=name, mimeType=mime)
 
-    @pytest.mark.parametrize("name, mime", [("NOTES.MD", "text/markdown"), ("a.markdown", "text/markdown")])
-    def test_extension_matching_is_case_insensitive_and_accepts_aliases(self, name, mime):
+    @pytest.mark.parametrize(
+        "name, mime", [("NOTES.MD", "text/markdown"), ("a.markdown", "text/markdown")]
+    )
+    def test_extension_matching_is_case_insensitive_and_accepts_aliases(
+        self, name, mime
+    ):
         assert self.make(name=name, mimeType=mime)
 
     @pytest.mark.parametrize(
-        "mime", ["image/png", "application/zip", "application/x-msdownload", "text/html", ""]
+        "mime",
+        ["image/png", "application/zip", "application/x-msdownload", "text/html", ""],
     )
     def test_unsupported_mime_types_are_rejected(self, mime):
         with pytest.raises(ValidationError, match="Files must be one of"):
@@ -112,7 +129,10 @@ class TestFileCreate:
 class TestConfirmUploadRequest:
     def test_error_is_optional(self):
         assert ConfirmUploadRequest(id=1).error is None
-        assert ConfirmUploadRequest(id=1, error="Could not upload").error == "Could not upload"
+        assert (
+            ConfirmUploadRequest(id=1, error="Could not upload").error
+            == "Could not upload"
+        )
 
     @pytest.mark.parametrize("bad_id", ["abc", None, 1.5])
     def test_id_must_be_an_integer(self, bad_id):

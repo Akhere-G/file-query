@@ -4,8 +4,9 @@ import time
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
+
 from src import analytics
-from src.features.chat.message_model import Citation, Message, MessageOwner
+from src.features.chat.message_model import Message, MessageOwner
 from src.features.files.embedding_service import (
     NO_CONTEXT_RESPONSE,
     generate_embedding,
@@ -179,7 +180,9 @@ def create_message_pair(
     chunks: list[Chunk] | None = None,
 ):
     try:
-        db.add(Message(content=question, owner=MessageOwner.user, project_id=project_id))
+        db.add(
+            Message(content=question, owner=MessageOwner.user, project_id=project_id)
+        )
         db.flush()
 
         ai_message = Message(

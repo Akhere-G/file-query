@@ -11,11 +11,11 @@ from langchain_text_splitters import (
 )
 from mypy_boto3_sqs.client import SQSClient
 from sqlalchemy import select
+
 from src import analytics, aws
 from src.database import SessionLocal, get_db
 from src.exceptions import ProcessingLimitError
 from src.features.auth.user_model import User
-from src.features.chat.message_model import Citation, Message
 from src.features.files.embedding_service import generate_embedding, get_response
 from src.features.files.file_extraction_service import extract_file
 from src.features.files.file_model import (
@@ -126,7 +126,9 @@ def process_file(job: FileJob):
         logger.exception("Could not read file %s", job["file_id"])
         mark_file_error(
             job["file_id"],
-            err.message if isinstance(err, ProcessingLimitError) else READ_ERROR_MESSAGE,
+            err.message
+            if isinstance(err, ProcessingLimitError)
+            else READ_ERROR_MESSAGE,
         )
         return
 
@@ -245,7 +247,9 @@ def chunk_markdown(
 def derive_chunk_title(content: str) -> str | None:
     lines = [line.strip() for line in content.splitlines() if line.strip()]
     heading = next((line for line in lines if re.match(r"^#{1,6}\s+\S", line)), None)
-    text = re.sub(r"^#{1,6}\s+", "", heading) if heading else (lines[0] if lines else "")
+    text = (
+        re.sub(r"^#{1,6}\s+", "", heading) if heading else (lines[0] if lines else "")
+    )
     text = re.sub(r"[*_`>|#]", "", text).strip()
     if not heading:
         text = re.split(r"(?<=[.!?])\s", text)[0]

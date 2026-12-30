@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from dotenv import load_dotenv
@@ -9,6 +9,7 @@ from passlib.context import CryptContext
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
 from src.database import get_db
 from src.exceptions import ConflictError, InvalidCredentialsError
 from src.settings import settings
@@ -37,11 +38,9 @@ DUMMY_HASH = pwd_context.hash("not-a-real-password")
 def create_access_token(data: dict, expires_delta: timedelta | None = None):
     to_encode = data.copy()
     if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
+        expire = datetime.now(UTC) + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(
-            minutes=ACCESS_TOKEN_EXPIRE_MINUTES
-        )
+        expire = datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
 
     to_encode.update({"exp": expire})
 
@@ -85,7 +84,9 @@ def get_user_by_email(db: Session, email: str):
 
 def authenticate(db: Session, email: str, password: str) -> User | None:
     user = get_user_by_email(db, email=email)
-    password_ok = check_password_hash(password, user.password_hash if user else DUMMY_HASH)
+    password_ok = check_password_hash(
+        password, user.password_hash if user else DUMMY_HASH
+    )
     if user is None or user.is_demo or not password_ok:
         return None
     return user

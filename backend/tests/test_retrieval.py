@@ -46,9 +46,14 @@ class TestKeywordSearch:
         add_file_with_chunks(
             db,
             project_id,
-            ["Parking is available for visitors.", "Visitors parking requires a permit and a visitors badge."],
+            [
+                "Parking is available for visitors.",
+                "Visitors parking requires a permit and a visitors badge.",
+            ],
         )
-        result = get_relevant_chunks_by_keywords(db, project_id, "visitors parking permit")
+        result = get_relevant_chunks_by_keywords(
+            db, project_id, "visitors parking permit"
+        )
         assert contents(result)[0].startswith("Visitors parking requires")
 
     @pytest.mark.parametrize("query", ["", "   ", "!!! ???", "the and of"])
@@ -58,7 +63,9 @@ class TestKeywordSearch:
     def test_unmatched_query_returns_nothing(self, db, project):
         assert get_relevant_chunks_by_keywords(db, project, "zebra") == []
 
-    @pytest.mark.parametrize("query", ["'; DROP TABLE chunks; --", "a & b | !c", "dog:* <-> (", "\\"])
+    @pytest.mark.parametrize(
+        "query", ["'; DROP TABLE chunks; --", "a & b | !c", "dog:* <-> (", "\\"]
+    )
     def test_special_characters_cannot_break_the_query(self, db, project, query):
         get_relevant_chunks_by_keywords(db, project, query)
         assert get_relevant_chunks_by_keywords(db, project, "dog")
@@ -66,32 +73,54 @@ class TestKeywordSearch:
     def test_limit_is_applied(self, db, owner):
         project_id = add_project(db, owner["id"])
         add_file_with_chunks(db, project_id, [f"Gadget number {i}." for i in range(5)])
-        assert len(get_relevant_chunks_by_keywords(db, project_id, "gadget", limit=2)) == 2
+        assert (
+            len(get_relevant_chunks_by_keywords(db, project_id, "gadget", limit=2)) == 2
+        )
 
 
 class TestSemanticSearch:
     def test_most_similar_chunk_is_first(self, db, project, semantic_aws):
-        result = get_relevant_chunks_by_semantics(db, project, "what is the dog policy on fridays")
+        result = get_relevant_chunks_by_semantics(
+            db, project, "what is the dog policy on fridays"
+        )
         assert contents(result)[0] == DOG
 
-    def test_unrelated_queries_fall_below_the_similarity_threshold(self, db, project, semantic_aws):
-        assert get_relevant_chunks_by_semantics(db, project, "zebra migration patterns") == []
+    def test_unrelated_queries_fall_below_the_similarity_threshold(
+        self, db, project, semantic_aws
+    ):
+        assert (
+            get_relevant_chunks_by_semantics(db, project, "zebra migration patterns")
+            == []
+        )
 
-    def test_a_stricter_threshold_filters_out_weaker_matches(self, db, project, semantic_aws, monkeypatch):
+    def test_a_stricter_threshold_filters_out_weaker_matches(
+        self, db, project, semantic_aws, monkeypatch
+    ):
         query = "dog policy"
         assert DOG in contents(get_relevant_chunks_by_semantics(db, project, query))
         monkeypatch.setattr(settings, "RAG_SIMILARITY_THRESHOLD", 0.99)
         assert get_relevant_chunks_by_semantics(db, project, query) == []
 
-    def test_chunks_without_an_embedding_are_never_returned(self, db, owner, semantic_aws):
+    def test_chunks_without_an_embedding_are_never_returned(
+        self, db, owner, semantic_aws
+    ):
         project_id = add_project(db, owner["id"])
         add_file_with_chunks(db, project_id, [DOG], embed=False)
         assert get_relevant_chunks_by_semantics(db, project_id, DOG) == []
 
     def test_limit_is_applied(self, db, owner, semantic_aws):
         project_id = add_project(db, owner["id"])
-        add_file_with_chunks(db, project_id, [f"Gadget manual part {i}." for i in range(5)])
-        assert len(get_relevant_chunks_by_semantics(db, project_id, "gadget manual", limit=2)) == 2
+        add_file_with_chunks(
+            db, project_id, [f"Gadget manual part {i}." for i in range(5)]
+        )
+        assert (
+            len(
+                get_relevant_chunks_by_semantics(
+                    db, project_id, "gadget manual", limit=2
+                )
+            )
+            == 2
+        )
 
 
 class TestHybridRanking:
@@ -100,11 +129,21 @@ class TestHybridRanking:
         """Replace both searches and the reranker to test only the fusion rules."""
         state = SimpleNamespace(semantic=[], keyword=[], reranked_with=None)
 
-        monkeypatch.setattr(chat_service, "get_relevant_chunks_by_semantics", lambda *a, **k: state.semantic)
-        monkeypatch.setattr(chat_service, "get_relevant_chunks_by_keywords", lambda *a, **k: state.keyword)
+        monkeypatch.setattr(
+            chat_service,
+            "get_relevant_chunks_by_semantics",
+            lambda *a, **k: state.semantic,
+        )
+        monkeypatch.setattr(
+            chat_service,
+            "get_relevant_chunks_by_keywords",
+            lambda *a, **k: state.keyword,
+        )
 
         def identity_rerank(query, chunks, limit):
-            state.reranked_with = SimpleNamespace(query=query, chunks=chunks, limit=limit)
+            state.reranked_with = SimpleNamespace(
+                query=query, chunks=chunks, limit=limit
+            )
             return chunks[:limit]
 
         monkeypatch.setattr(chat_service, "rerank_chunks", identity_rerank)
@@ -175,19 +214,28 @@ class TestEndToEndRetrieval:
 
     def test_final_result_size_is_capped(self, db, owner, semantic_aws):
         project_id = add_project(db, owner["id"])
-        add_file_with_chunks(db, project_id, [f"Widget specification {i}." for i in range(12)])
-        assert len(get_relevant_chunks(db, project_id, "widget specification")) == settings.RAG_RERANK_K
+        add_file_with_chunks(
+            db, project_id, [f"Widget specification {i}." for i in range(12)]
+        )
+        assert (
+            len(get_relevant_chunks(db, project_id, "widget specification"))
+            == settings.RAG_RERANK_K
+        )
 
 
 class TestProjectIsolation:
     """Identical content in several projects must never leak between them."""
 
-    def test_other_users_identical_documents_are_never_retrieved(self, db, make_user, semantic_aws):
+    def test_other_users_identical_documents_are_never_retrieved(
+        self, db, make_user, semantic_aws
+    ):
         alice, _ = make_user()
         bob, _ = make_user()
         alice_project = add_project(db, alice["id"])
         bob_project = add_project(db, bob["id"])
-        _, alice_chunks = add_file_with_chunks(db, alice_project, [DOG], name="alice.md")
+        _, alice_chunks = add_file_with_chunks(
+            db, alice_project, [DOG], name="alice.md"
+        )
         _, bob_chunks = add_file_with_chunks(db, bob_project, [DOG], name="bob.md")
 
         for search in (
@@ -195,7 +243,9 @@ class TestProjectIsolation:
             get_relevant_chunks_by_keywords,
             get_relevant_chunks_by_semantics,
         ):
-            assert [c.id for c in search(db, alice_project, "dog policy")] == alice_chunks
+            assert [
+                c.id for c in search(db, alice_project, "dog policy")
+            ] == alice_chunks
             assert [c.id for c in search(db, bob_project, "dog policy")] == bob_chunks
 
     def test_a_users_other_project_is_not_searched(self, db, owner, semantic_aws):
@@ -207,10 +257,16 @@ class TestProjectIsolation:
         assert get_relevant_chunks(db, second, "dog policy") == []
         assert contents(get_relevant_chunks(db, first, "dog policy")) == [DOG]
 
-    def test_unique_content_in_another_project_is_invisible(self, db, make_user, semantic_aws):
+    def test_unique_content_in_another_project_is_invisible(
+        self, db, make_user, semantic_aws
+    ):
         alice, _ = make_user()
         bob, _ = make_user()
-        add_file_with_chunks(db, add_project(db, alice["id"]), ["The secret launch codename is Bluebird."])
+        add_file_with_chunks(
+            db,
+            add_project(db, alice["id"]),
+            ["The secret launch codename is Bluebird."],
+        )
         bob_project = add_project(db, bob["id"])
         add_file_with_chunks(db, bob_project, [LEAVE])
 

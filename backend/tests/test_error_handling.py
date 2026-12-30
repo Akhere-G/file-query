@@ -16,7 +16,9 @@ def app():
 
     @app.get("/__db_down")
     def db_down():
-        raise OperationalError("SELECT 1", {}, Exception("connection refused to 10.0.0.5"))
+        raise OperationalError(
+            "SELECT 1", {}, Exception("connection refused to 10.0.0.5")
+        )
 
     return app
 
@@ -61,11 +63,17 @@ def test_api_documentation_is_hidden_in_production(monkeypatch):
 def test_cors_only_allows_the_frontend_origin(http):
     allowed = http.options(
         "/health",
-        headers={"Origin": settings.FRONTEND_URL, "Access-Control-Request-Method": "GET"},
+        headers={
+            "Origin": settings.FRONTEND_URL,
+            "Access-Control-Request-Method": "GET",
+        },
     )
     denied = http.options(
         "/health",
-        headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"},
+        headers={
+            "Origin": "https://evil.example",
+            "Access-Control-Request-Method": "GET",
+        },
     )
 
     assert allowed.headers.get("access-control-allow-origin") == settings.FRONTEND_URL
@@ -79,11 +87,17 @@ def test_production_cors_does_not_allow_localhost(monkeypatch):
 
     def preflight(origin):
         return http.options(
-            "/health", headers={"Origin": origin, "Access-Control-Request-Method": "GET"}
+            "/health",
+            headers={"Origin": origin, "Access-Control-Request-Method": "GET"},
         )
 
-    assert preflight("https://app.example.com").headers["access-control-allow-origin"] == "https://app.example.com"
-    assert "access-control-allow-origin" not in preflight("http://localhost:3000").headers
+    assert (
+        preflight("https://app.example.com").headers["access-control-allow-origin"]
+        == "https://app.example.com"
+    )
+    assert (
+        "access-control-allow-origin" not in preflight("http://localhost:3000").headers
+    )
 
 
 def test_validation_errors_are_422_with_field_details(http):

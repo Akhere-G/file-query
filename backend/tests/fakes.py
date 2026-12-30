@@ -48,7 +48,43 @@ class FakeSQS:
 
 
 STOPWORDS = frozenset(
-    ["a", "an", "and", "are", "as", "at", "be", "by", "do", "does", "for", "from", "how", "i", "in", "is", "it", "its", "of", "on", "or", "that", "the", "this", "to", "was", "what", "when", "where", "which", "who", "why", "with", "you", "your"]
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "do",
+        "does",
+        "for",
+        "from",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "its",
+        "of",
+        "on",
+        "or",
+        "that",
+        "the",
+        "this",
+        "to",
+        "was",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "with",
+        "you",
+        "your",
+    ]
 )
 EMBEDDING_DIMENSIONS = 1024
 
@@ -112,7 +148,9 @@ class FakeBedrockRuntime:
         prompt = messages[0]["content"][0]["text"]
         self.prompts.append(prompt)
         if "Search query:" in prompt:
-            question = prompt.split("User question:")[1].split("Search query:")[0].strip()
+            question = (
+                prompt.split("User question:")[1].split("Search query:")[0].strip()
+            )
             reply = self.rewrites.get(question, question)
         else:
             self.answer_prompts.append(prompt)
@@ -140,7 +178,9 @@ class FakeBedrockRuntime:
         # Answer only when one sentence covers most of the question; otherwise refuse,
         # like a model told to refuse when the context does not really answer the question.
         covered = best_score / len(wanted) if wanted else 0
-        return best if best and best_score >= 1 and covered > 0.5 else NO_CONTEXT_RESPONSE
+        return (
+            best if best and best_score >= 1 and covered > 0.5 else NO_CONTEXT_RESPONSE
+        )
 
 
 class FakeBedrockAgent:
@@ -151,7 +191,9 @@ class FakeBedrockAgent:
         self.calls = []
 
     def rerank(self, sources, rerankingConfiguration, **kwargs):
-        count = rerankingConfiguration["bedrockRerankingConfiguration"]["numberOfResults"]
+        count = rerankingConfiguration["bedrockRerankingConfiguration"][
+            "numberOfResults"
+        ]
         texts = [src["inlineDocumentSource"]["textDocument"]["text"] for src in sources]
         query = kwargs["queries"][0]["textQuery"]["text"]
         self.calls.append({"query": query, "texts": texts})

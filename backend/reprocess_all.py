@@ -1,6 +1,7 @@
 import argparse
 
 from sqlalchemy import delete, func, select
+
 from src.database import SessionLocal, engine
 from src.features.chat.message_model import Citation, Message
 from src.features.files.file_model import Chunk, File, FileStatus
@@ -15,22 +16,30 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="make changes")
     args = parser.parse_args()
 
-    print(f"Target: {engine.url.render_as_string(hide_password=True)} ({settings.ENVIRONMENT})")
+    print(
+        f"Target: {engine.url.render_as_string(hide_password=True)} ({settings.ENVIRONMENT})"
+    )
     if settings.ENVIRONMENT == "production":
         print("Refusing to run against production.")
         return 2
 
     with SessionLocal() as db:
         if not args.apply:
-            count = db.scalar(select(func.count(File.id)).where(File.status == FileStatus.processed))
-            print(f"Would delete all messages and chunks and reprocess {count} file(s). Use --apply.")
+            count = db.scalar(
+                select(func.count(File.id)).where(File.status == FileStatus.processed)
+            )
+            print(
+                f"Would delete all messages and chunks and reprocess {count} file(s). Use --apply."
+            )
             return 0
 
         db.execute(delete(Citation))
         db.execute(delete(Message))
         db.execute(delete(Chunk))
 
-        files = db.scalars(select(File).where(File.status == FileStatus.processed)).all()
+        files = db.scalars(
+            select(File).where(File.status == FileStatus.processed)
+        ).all()
 
         jobs: list[FileJob] = [
             {

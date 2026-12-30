@@ -16,8 +16,12 @@ def test_new_project_gets_an_ai_name(client, make_user, aws_fakes):
 
 def test_a_name_chosen_by_the_user_is_not_overwritten(client, make_user, aws_fakes):
     _, headers = make_user()
-    project_id, _, _ = upload_and_confirm(client, aws_fakes, headers, "one.txt", b"first document")
-    client.patch(f"/api/projects/{project_id}", json={"name": "My recipes"}, headers=headers)
+    project_id, _, _ = upload_and_confirm(
+        client, aws_fakes, headers, "one.txt", b"first document"
+    )
+    client.patch(
+        f"/api/projects/{project_id}", json={"name": "My recipes"}, headers=headers
+    )
 
     aws_fakes.bedrock.answer = "Some Other Name"
     upload_and_confirm(

@@ -1,5 +1,6 @@
 from sqlalchemy import Boolean, Index, Integer, String, false, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.database import Base
 from src.features.files.file_model import Project
 

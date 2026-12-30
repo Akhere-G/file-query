@@ -14,20 +14,26 @@ def register(client, email, password=PASSWORD):
 def test_email_is_case_insensitive(client):
     assert register(client, "Mixed.Case@Example.com").status_code == 201
     for variant in ("mixed.case@example.com", "MIXED.CASE@EXAMPLE.COM"):
-        res = client.post("/api/auth/login", json={"email": variant, "password": PASSWORD})
+        res = client.post(
+            "/api/auth/login", json={"email": variant, "password": PASSWORD}
+        )
         assert res.status_code == 200, variant
     assert register(client, "MIXED.case@example.com").status_code == 409
 
 
 def test_form_login_is_case_insensitive(client):
     register(client, "form@example.com")
-    res = client.post("/api/auth/token", data={"username": "FORM@example.com", "password": PASSWORD})
+    res = client.post(
+        "/api/auth/token", data={"username": "FORM@example.com", "password": PASSWORD}
+    )
     assert res.status_code == 200
 
 
 def test_concurrent_duplicate_registration_is_a_conflict(client, monkeypatch):
     register(client, "race@example.com")
-    monkeypatch.setattr(user_routes.user_service, "get_user_by_email", lambda *a, **k: None)
+    monkeypatch.setattr(
+        user_routes.user_service, "get_user_by_email", lambda *a, **k: None
+    )
     assert register(client, "race@example.com").status_code == 409
 
 
@@ -40,7 +46,9 @@ def test_unknown_email_still_checks_a_password_hash(client, monkeypatch):
         return check(password, hashed)
 
     monkeypatch.setattr(user_service, "check_password_hash", counting)
-    res = client.post("/api/auth/login", json={"email": "ghost@example.com", "password": PASSWORD})
+    res = client.post(
+        "/api/auth/login", json={"email": "ghost@example.com", "password": PASSWORD}
+    )
     assert res.status_code == 401
     assert len(hashes) == 1
 
@@ -58,5 +66,7 @@ def test_file_responses_do_not_include_storage_keys(client, make_user):
         json=[{"name": "a.txt", "mimeType": "text/plain", "size": 5}],
         headers=headers,
     )
-    files = client.get(f"/api/projects/{res.json()['projectId']}/files", headers=headers).json()
+    files = client.get(
+        f"/api/projects/{res.json()['projectId']}/files", headers=headers
+    ).json()
     assert "storageKey" not in files[0]

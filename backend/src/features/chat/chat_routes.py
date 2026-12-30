@@ -1,17 +1,18 @@
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
+
 from src import analytics
 from src.database import get_db
 from src.exceptions import TooManyRequestsError
 from src.features.auth import user_service
 from src.features.auth.user_model import User
 from src.features.chat import chat_service
-from src.features.demo import demo_service
 from src.features.chat.chat_schema import (
     MessageCreate,
     MessageResponse,
     PaginatedMessages,
 )
+from src.features.demo import demo_service
 from src.features.project import project_service
 from src.limiter import limiter
 from src.settings import settings

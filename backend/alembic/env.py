@@ -4,10 +4,8 @@ from logging.config import fileConfig
 from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
-from src.database import Base
-from src.features.auth.user_model import User
-from src.features.chat.message_model import Citation, Message, MessageOwner
-from src.features.files.file_model import Chunk, File, Project
+
+from src.database import Base, register_models
 
 load_dotenv()
 
@@ -27,10 +25,7 @@ if not database_url:
 
 config.set_main_option("sqlalchemy.url", database_url)
 
-# add your model's MetaData object here
-# for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
+register_models()
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,

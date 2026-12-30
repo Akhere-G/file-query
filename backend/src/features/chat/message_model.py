@@ -2,6 +2,7 @@ import enum
 
 from sqlalchemy import Enum, ForeignKey, Integer, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.database import Base
 from src.features.files.file_model import Chunk, Project
 

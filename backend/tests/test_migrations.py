@@ -32,7 +32,9 @@ def index_names(url):
     engine = sa.create_engine(url)
     try:
         with engine.connect() as conn:
-            rows = conn.execute(sa.text("select indexname from pg_indexes where schemaname='public'"))
+            rows = conn.execute(
+                sa.text("select indexname from pg_indexes where schemaname='public'")
+            )
             return {row[0] for row in rows}
     finally:
         engine.dispose()
@@ -42,7 +44,9 @@ def index_names(url):
 def scratch_url():
     parsed = urlparse(os.environ["TEST_DATABASE_URL"])
     scratch = parsed._replace(path=f"/{SCRATCH}").geturl()
-    admin = sa.create_engine(parsed._replace(path="/postgres").geturl(), isolation_level="AUTOCOMMIT")
+    admin = sa.create_engine(
+        parsed._replace(path="/postgres").geturl(), isolation_level="AUTOCOMMIT"
+    )
     with admin.connect() as conn:
         conn.execute(sa.text(f"DROP DATABASE IF EXISTS {SCRATCH} WITH (FORCE)"))
         conn.execute(sa.text(f"CREATE DATABASE {SCRATCH}"))
@@ -68,7 +72,9 @@ def test_model_indexes_exist_after_migrating(engine, scratch_url):
     from src.database import Base
 
     alembic(scratch_url, "upgrade", "head")
-    declared = {index.name for table in Base.metadata.tables.values() for index in table.indexes}
+    declared = {
+        index.name for table in Base.metadata.tables.values() for index in table.indexes
+    }
     assert declared <= index_names(scratch_url)
 
 
@@ -85,7 +91,10 @@ def emails(url):
     engine = sa.create_engine(url)
     try:
         with engine.connect() as conn:
-            return [row[0] for row in conn.execute(sa.text("select email from users order by id"))]
+            return [
+                row[0]
+                for row in conn.execute(sa.text("select email from users order by id"))
+            ]
     finally:
         engine.dispose()
 
