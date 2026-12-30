@@ -132,8 +132,8 @@ class TestRewriteQuery:
 
     @pytest.mark.xfail(
         strict=True,
-        reason="Known gap: a whitespace-only model reply is truthy, so it is stripped to an "
-        "empty search query instead of falling back to the original question",
+        reason="Known gap: a whitespace-only model reply is truthy, so it is stripped "
+        "to an empty search query instead of falling back to the original question",
     )
     def test_whitespace_only_model_reply_falls_back_to_the_original_question(
         self, aws_fakes, monkeypatch

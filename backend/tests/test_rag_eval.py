@@ -1,10 +1,11 @@
 """Fixed retrieval/answer evaluation.
 
-The corpus in tests/data/rag_corpus is ingested through the real upload -> extract -> chunk ->
-embed pipeline, then every case in tests/data/rag_eval.json is asked through the chat API.
-The fakes are deterministic, so this checks the *pipeline* (retrieval, ranking, citation and
-refusal behaviour), not the quality of a real model. To add a case: add a document sentence
-and an entry in rag_eval.json naming the file and the evidence phrase it should surface.
+The corpus in tests/data/rag_corpus is ingested through the real upload -> extract ->
+chunk -> embed pipeline, then every case in tests/data/rag_eval.json is asked through
+the chat API. The fakes are deterministic, so this checks the *pipeline* (retrieval,
+ranking, citation and refusal behaviour), not the quality of a real model. To add a
+case: add a document sentence and an entry in rag_eval.json naming the file and the
+evidence phrase it should surface.
 """
 
 import json
@@ -107,8 +108,9 @@ def test_expected_evidence_is_ranked_first_by_retrieval(db, corpus_project):
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Known gap: every reranked chunk is cited (the reranker has no score threshold and "
-    "citations are not filtered to the chunks the answer used), so unrelated files get cited",
+    reason="Known gap: every reranked chunk is cited (the reranker has no score "
+    "threshold and citations are not filtered to the chunks the answer used), so "
+    "unrelated files get cited",
 )
 def test_only_supporting_sources_are_cited(client, corpus_project):
     project_id, headers = corpus_project
@@ -127,7 +129,8 @@ def test_unanswerable_questions_are_refused_without_citations(client, corpus_pro
         answer = ask(client, project_id, headers, case["question"])
         if answer["content"] not in REFUSALS or answer["citations"]:
             failures.append(
-                f"{case['id']}: answered {answer['content']!r} with {len(answer['citations'])} citations"
+                f"{case['id']}: answered {answer['content']!r} "
+                f"with {len(answer['citations'])} citations"
             )
 
     assert not failures, "Unsupported answers given:\n" + "\n".join(failures)

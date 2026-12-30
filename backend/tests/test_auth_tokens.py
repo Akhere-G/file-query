@@ -47,8 +47,8 @@ def test_a_genuine_token_is_accepted(client, registered):
             id="no-expiry",
             marks=pytest.mark.xfail(
                 strict=True,
-                reason="Known gap: jwt.decode does not require the exp claim, so a correctly "
-                "signed token without an expiry never expires",
+                reason="Known gap: jwt.decode does not require the exp claim, "
+                "so a correctly signed token without an expiry never expires",
             ),
         ),
         pytest.param(

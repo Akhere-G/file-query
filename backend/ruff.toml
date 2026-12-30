@@ -1,4 +1,13 @@
-extend-exclude = ["alembic/versions"]
+target-version = "py314"
+line-length = 88
+extend-exclude = ["venv", "alembic/versions"]
+
+[lint]
+select = ["E", "F", "W", "B", "C4", "SIM", "UP", "RET", "ERA", "PIE", "RUF"]
+ignore = [
+    "C400", "C401", "C402", "C403", "C404", "C417",
+    "PERF401",
+]
 
 [lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends"]

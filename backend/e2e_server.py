@@ -1,8 +1,8 @@
 """Backend for the Playwright end-to-end tests.
 
-Runs the real FastAPI app, database schema and ingestion pipeline, but against a throwaway
-Postgres database and with S3, SQS and Bedrock replaced by the in-memory fakes from
-tests/fakes.py. Nothing here can reach AWS or the production database.
+Runs the real FastAPI app, database schema and ingestion pipeline, but against a
+throwaway Postgres database and with S3, SQS and Bedrock replaced by the in-memory
+fakes from tests/fakes.py. Nothing here can reach AWS or the production database.
 
     ../.venv-or-venv/bin/python e2e_server.py
 
@@ -11,83 +11,13 @@ E2E_PORT (default 8000), FRONTEND_URL (default http://localhost:3000).
 """
 
 import os
-import sys
-import tempfile
 import time
-from pathlib import Path
 from typing import Annotated
-from urllib.parse import urlparse
-
-BACKEND_DIR = Path(__file__).resolve().parent
-DATABASE_URL = os.environ.get(
-    "E2E_DATABASE_URL", "postgresql://test@localhost:5433/filequery_e2e_test"
-)
-PORT = int(os.environ.get("E2E_PORT", "8000"))
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
-PUBLIC_URL = os.environ.get("E2E_PUBLIC_URL", f"http://localhost:{PORT}")
-
-parsed = urlparse(DATABASE_URL)
-if parsed.hostname not in {"localhost", "127.0.0.1"} or not parsed.path.endswith(
-    "_test"
-):
-    sys.exit("E2E_DATABASE_URL must point at localhost and a database ending in _test")
-
-# Never pick up backend/.env (it points at real cloud services): run from an empty directory
-# and stop python-dotenv from loading it either.
-os.chdir(tempfile.mkdtemp(prefix="filequery-e2e-"))
-sys.path.insert(0, str(BACKEND_DIR))
-
-import dotenv
-
-dotenv.load_dotenv = lambda *args, **kwargs: False
-
-os.environ.update(
-    {
-        "DATABASE_URL": DATABASE_URL,
-        "AWS_REGION": "eu-north-1",
-        "AWS_BUCKET_NAME": "e2e-bucket",
-        "AWS_ACCESS_KEY_ID": "",
-        "AWS_SECRET_ACCESS_KEY": "",
-        "SQS_QUEUE_URL": "https://sqs.invalid/queue",
-        "BEDROCK_CHAT_MODEL_ID": "e2e-model",
-        "SECRET_KEY": "e2e-secret-key-e2e-secret-key-e2e-secret-key",
-        "ALGORITHM": "HS256",
-        "REDIS_URI": "memory://",
-        "ENVIRONMENT": "test",
-        "FRONTEND_URL": FRONTEND_URL,
-        "POSTHOG_API_KEY": "",
-        "POSTHOG_ID_SALT": "",
-        "INTERNAL_API_SECRET": os.environ.get(
-            "INTERNAL_API_SECRET", "e2e-internal-secret"
-        ),
-    }
-)
-
-
-def recreate_database():
-    import psycopg2
-    from psycopg2 import sql
-
-    name = parsed.path.lstrip("/")
-    admin = psycopg2.connect(
-        host=parsed.hostname, port=parsed.port, user=parsed.username, dbname="postgres"
-    )
-    admin.autocommit = True
-    with admin.cursor() as cursor:
-        cursor.execute(
-            sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
-                sql.Identifier(name)
-            )
-        )
-        cursor.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
-    admin.close()
-
-
-recreate_database()
 
 from fastapi import File, Form, HTTPException, UploadFile
 from sqlalchemy import text
 
+from e2e_environment import DATABASE_URL, PORT, PUBLIC_URL
 from src import aws
 from src.database import Base, engine
 from src.features.demo import demo_service
@@ -104,7 +34,7 @@ Base.metadata.create_all(engine)
 
 
 class BrowserReachableS3(FakeS3):
-    """Presigned POSTs point at this server, which enforces the same conditions S3 would."""
+    """Presigned POSTs point at this server, which enforces S3's conditions."""
 
     def __init__(self):
         super().__init__()
@@ -121,8 +51,9 @@ class BrowserReachableS3(FakeS3):
 fakes = Fakes().use_semantic()
 fakes.s3 = BrowserReachableS3()
 
-# Real embedding takes a moment; without a delay a file would be "processed" before the UI
-# ever shows the processing state, which is the behaviour the end-to-end tests want to see.
+# Real embedding takes a moment; without a delay a file would be "processed" before
+# the UI ever shows the processing state, which is the behaviour the end-to-end tests
+# want to see.
 EMBED_DELAY_SECONDS = float(os.environ.get("E2E_EMBED_DELAY_SECONDS", "1.5"))
 _embed = fakes.bedrock.invoke_model
 

@@ -25,14 +25,14 @@ class Project(Base):
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    user: Mapped["User"] = relationship(back_populates="projects")  # type: ignore  # noqa: F821
-    files: Mapped[list["File"]] = relationship(
+    user: Mapped[User] = relationship(back_populates="projects")  # type: ignore  # noqa: F821
+    files: Mapped[list[File]] = relationship(
         back_populates="project",
         cascade="all, delete-orphan",
         order_by="File.created_at",
         passive_deletes=True,
     )
-    messages: Mapped[list["Message"]] = relationship(  # noqa: F821 # type: ignore
+    messages: Mapped[list[Message]] = relationship(  # noqa: F821 # type: ignore
         back_populates="project",
         cascade="all, delete-orphan",
         order_by="Message.created_at",
@@ -54,8 +54,8 @@ class File(Base):
         Integer, ForeignKey("projects.id", ondelete="CASCADE"), index=True
     )
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
-    project: Mapped["Project"] = relationship(back_populates="files")
-    chunks: Mapped[list["Chunk"]] = relationship(
+    project: Mapped[Project] = relationship(back_populates="files")
+    chunks: Mapped[list[Chunk]] = relationship(
         back_populates="file",
         cascade="all, delete-orphan",
         order_by="Chunk.created_at",
@@ -76,8 +76,8 @@ class Chunk(Base):
     title: Mapped[str | None] = mapped_column(String(255), nullable=True)
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(1024), nullable=True)
-    file: Mapped["File"] = relationship(back_populates="chunks")
-    messages: Mapped[list["Message"]] = relationship(  # noqa: F821 # type: ignore
+    file: Mapped[File] = relationship(back_populates="chunks")
+    messages: Mapped[list[Message]] = relationship(  # noqa: F821 # type: ignore
         secondary="citations",
         back_populates="chunks",
         order_by="Message.created_at",

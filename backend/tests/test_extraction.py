@@ -151,7 +151,8 @@ class TestDocx:
         strict=True,
         raises=ValueError,
         reason="Known bug: a paragraph style named 'Heading <word>' makes int() fail "
-        "in extract_docx, so the whole file errors instead of being treated as plain text",
+        "in extract_docx, so the whole file errors instead of being treated as "
+        "plain text",
     )
     def test_non_numeric_heading_style_does_not_break_extraction(self):
         def build(doc):

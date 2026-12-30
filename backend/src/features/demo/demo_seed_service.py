@@ -125,17 +125,18 @@ def delete_demo_data(db: Session, s3, demo_user: User):
 def ingest_files(
     db: Session, s3, demo_user: User, project: Project, seed_files: list[SeedFile]
 ):
-    rows = file_service.create_files(
-        db,
-        demo_user.id,
-        project.id,
-        [
-            FileCreate(name=file.name, mime_type=file.mime_type, size=len(file.data))
-            for file in seed_files
-        ],
-    )
+    uploads = []
+    for seed_file in seed_files:
+        uploads.append(
+            FileCreate(
+                name=seed_file.name,
+                mime_type=seed_file.mime_type,
+                size=len(seed_file.data),
+            )
+        )
+    rows = file_service.create_files(db, demo_user.id, project.id, uploads)
 
-    for row, seed_file in zip(rows, seed_files):
+    for row, seed_file in zip(rows, seed_files, strict=True):
         s3.put_object(
             Bucket=settings.AWS_BUCKET_NAME,
             Key=row.storage_key,
@@ -143,9 +144,10 @@ def ingest_files(
             ContentType=seed_file.mime_type,
         )
 
-    files = file_service.confirm_uploads(
-        db, demo_user.id, [ConfirmUploadRequest(id=row.id) for row in rows]
-    )
+    confirmations = []
+    for row in rows:
+        confirmations.append(ConfirmUploadRequest(id=row.id))
+    files = file_service.confirm_uploads(db, demo_user.id, confirmations)
 
     if settings.ENVIRONMENT == "production":
         enqueue_files(files, rename_project=False)
@@ -174,8 +176,8 @@ def wait_for_processing(db: Session, project: Project):
 
 
 def ask_question(db: Session, demo_user: User, project: Project, question: str):
-    """Ask via the normal chat flow, backing off exponentially when Bedrock throttles."""
-    for attempt in range(ASK_MAX_RETRIES + 1):
+    """Ask via the normal chat flow, backing off exponentially when throttled."""
+    for attempt in range(ASK_MAX_RETRIES):
         last_message_id = db.scalar(
             select(func.coalesce(func.max(Message.id), 0)).where(
                 Message.project_id == project.id
@@ -187,10 +189,11 @@ def ask_question(db: Session, demo_user: User, project: Project, question: str):
             )
         except ClientError as err:
             throttled = err.response["Error"]["Code"] == "ThrottlingException"
-            if not throttled or attempt == ASK_MAX_RETRIES:
+            if not throttled:
                 raise
 
-            # Drop the user message the failed attempt saved so the retry doesn't repeat it.
+            # Drop the user message the failed attempt saved so the retry doesn't
+            # repeat it.
             db.rollback()
             db.execute(
                 delete(Message).where(
@@ -202,6 +205,9 @@ def ask_question(db: Session, demo_user: User, project: Project, question: str):
             delay = ASK_BASE_DELAY_SECONDS * 2**attempt
             logger.warning("Throttled by Bedrock. Retrying in %ss", delay)
             time.sleep(delay)
+    return chat_service.send_user_message(
+        db, demo_user.id, project.id, question, track=False
+    )
 
 
 def seed(seed_project: SeedProject) -> int:

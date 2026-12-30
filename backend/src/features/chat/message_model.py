@@ -20,8 +20,8 @@ class Message(Base):
     project_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("projects.id", ondelete="CASCADE"), index=True
     )
-    project: Mapped["Project"] = relationship(back_populates="messages")
-    chunks: Mapped[list["Chunk"]] = relationship(
+    project: Mapped[Project] = relationship(back_populates="messages")
+    chunks: Mapped[list[Chunk]] = relationship(
         secondary="citations",
         back_populates="messages",
         order_by="Chunk.created_at",

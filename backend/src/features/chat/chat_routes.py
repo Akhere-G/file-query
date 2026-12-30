@@ -59,12 +59,12 @@ def send_chat_messsage(
         )
         if user.is_demo:
             raise TooManyRequestsError(
-                f"The shared demo has reached its limit of {message_limit} messages. Please try again later."
+                f"The shared demo has reached its limit of {message_limit} messages. "
+                "Please try again later."
             )
         raise TooManyRequestsError(
             f"Free accounts can only send {settings.MAX_MONTHLY_MESSAGES} per month."
         )
-    message_response = chat_service.send_user_message(
+    return chat_service.send_user_message(
         db, user.id, project_id, message.content, is_demo=user.is_demo
     )
-    return message_response

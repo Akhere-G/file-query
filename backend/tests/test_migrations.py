@@ -62,7 +62,7 @@ def scratch_url():
 
 def test_indexes_are_created_and_removed(scratch_url):
     alembic(scratch_url, "upgrade", "head")
-    assert INDEXES <= index_names(scratch_url)
+    assert index_names(scratch_url) >= INDEXES
 
     alembic(scratch_url, "downgrade", "7c1e4b9a2d35")
     assert not INDEXES & index_names(scratch_url)

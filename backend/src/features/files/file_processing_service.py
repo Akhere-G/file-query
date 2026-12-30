@@ -40,7 +40,9 @@ mime_types = {
     "application/msword": SplitType.text,
     "text/plain": SplitType.text,
     "text/csv": SplitType.text,
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": SplitType.markdown,
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (
+        SplitType.markdown
+    ),
     "application/pdf": SplitType.markdown,
     "text/markdown": SplitType.markdown,
 }
@@ -345,7 +347,8 @@ def name_project(project_id: int):
 
             if not project:
                 logger.warning(
-                    f"Project {project_id} was deleted embeddeing. Could not generate name."
+                    f"Project {project_id} was deleted embeddeing. "
+                    "Could not generate name."
                 )
                 return
             if project.name != DEFAULT_PROJECT_NAME:

@@ -91,9 +91,11 @@ Rules:
 - Use the conversation to resolve references and ambiguity.
 - You may use facts explicitly stated in previous user or assistant messages.
 - Do not introduce new facts that are not established in the conversation.
-- Resolve references such as "it", "they", "that", and "the other one" using the conversation when possible.
+- Resolve references such as "it", "they", "that", and "the other one" using the \
+conversation when possible.
 - If the question is already clear and standalone, return it unchanged.
-- If the conversation does not provide enough information to resolve an ambiguous question, return the original question unchanged.
+- If the conversation does not provide enough information to resolve an ambiguous \
+question, return the original question unchanged.
 - Do not answer the question.
 - Return only the rewritten search query.
 

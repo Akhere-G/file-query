@@ -100,19 +100,26 @@ def content_terms(text: str) -> list[str]:
 
 
 def bag_of_words_vector(text: str) -> list[float]:
-    """Deterministic embedding: texts sharing words get a real, non-zero cosine similarity."""
+    """Deterministic embedding: texts sharing words get a non-zero cosine similarity."""
     vector = [0.0] * EMBEDDING_DIMENSIONS
     for term in content_terms(text):
         vector[zlib.crc32(term.encode()) % EMBEDDING_DIMENSIONS] += 1.0
-    norm = math.sqrt(sum(v * v for v in vector))
+    squares = 0.0
+    for value in vector:
+        squares += value * value
+    norm = math.sqrt(squares)
     if norm == 0:
         vector[0], norm = 1.0, 1.0
-    return [v / norm for v in vector]
+    normalised = []
+    for value in vector:
+        normalised.append(value / norm)
+    return normalised
 
 
 class FakeBedrockRuntime:
-    """Default behaviour is unchanged. `semantic=True` switches to bag-of-words embeddings
-    and an extractive "LLM" that answers from the retrieved context or refuses."""
+    """Default behaviour is unchanged. `semantic=True` switches to bag-of-words
+    embeddings and an extractive "LLM" that answers from the retrieved context or
+    refuses."""
 
     def __init__(self):
         self.embed_calls = 0
@@ -176,7 +183,8 @@ class FakeBedrockRuntime:
             if score > best_score:
                 best, best_score = sentence.strip(), score
         # Answer only when one sentence covers most of the question; otherwise refuse,
-        # like a model told to refuse when the context does not really answer the question.
+        # like a model told to refuse when the context does not really answer the
+        # question.
         covered = best_score / len(wanted) if wanted else 0
         return (
             best if best and best_score >= 1 and covered > 0.5 else NO_CONTEXT_RESPONSE
@@ -184,7 +192,8 @@ class FakeBedrockRuntime:
 
 
 class FakeBedrockAgent:
-    """Default keeps the input order. `rerank_by_overlap=True` orders by shared query terms."""
+    """Default keeps the input order. `rerank_by_overlap=True` orders by shared
+    query terms."""
 
     def __init__(self):
         self.rerank_by_overlap = False

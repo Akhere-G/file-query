@@ -13,7 +13,9 @@ def main() -> None:
         try:
             for chunk in chunks:
                 chunk.title = get_response(
-                    f"Create a title for this chunk based on its content. Just return the title with no quotes and no markdown and make sure it is one sentence, less than 100 characters. Content = {chunk.content}"
+                    "Create a title for this chunk based on its content. Just return "
+                    "the title with no quotes and no markdown and make sure it is one "
+                    f"sentence, less than 100 characters. Content = {chunk.content}"
                 )
 
                 print(f"Add title {chunk.id} {chunk.title}")

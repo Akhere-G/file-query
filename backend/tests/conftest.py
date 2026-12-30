@@ -156,9 +156,9 @@ def make_user(client):
 
 
 def pytest_collection_modifyitems(items):
-    # Tests that use a DB fixture are integration tests; everything else is a unit test that
-    # runs without TEST_DATABASE_URL. A test that needs the database some other way must say so
-    # with an explicit marker (see test_migrations.py).
+    # Tests that use a DB fixture are integration tests; everything else is a unit test
+    # that runs without TEST_DATABASE_URL. A test that needs the database some other way
+    # must say so with an explicit marker (see test_migrations.py).
     for item in items:
         if item.get_closest_marker("unit") or item.get_closest_marker("integration"):
             continue

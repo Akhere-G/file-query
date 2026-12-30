@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from sqlalchemy.orm import Session
 
@@ -23,7 +25,6 @@ from src.limiter import limiter
 from src.settings import settings
 
 router = APIRouter(prefix="/api/files", tags=["Files"])
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +66,8 @@ def upload_files(
                 "usage_limit_reached", user.id, user.is_demo, limit="projects"
             )
             raise TooManyRequestsError(
-                f"Free accounts can only have up to {settings.MAX_PROJECTS_PER_USER} projects"
+                "Free accounts can only have up to "
+                f"{settings.MAX_PROJECTS_PER_USER} projects"
             )
         project = project_service.create_project(db, user.id, DEFAULT_PROJECT_NAME)
         project_id = project.id

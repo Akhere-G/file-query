@@ -66,8 +66,8 @@ def view_file_content(db: Session, file_id: int, expiration=60 * 60):
     try:
         s3_client.head_object(Bucket=bucket_name, Key=file.storage_key)
 
-    except ClientError:
-        raise NotFoundError("File not found")
+    except ClientError as error:
+        raise NotFoundError("File not found") from error
 
     return s3_client.generate_presigned_url(
         ClientMethod="get_object",
@@ -118,8 +118,11 @@ def create_files(
 
         if (used_storage + upload_size) > settings.MAX_USER_STORAGE:
             analytics.capture("usage_limit_reached", user_id, limit="storage")
+            max_gb = convert_storage_to_GB(settings.MAX_USER_STORAGE)
+            used_gb = convert_storage_to_GB(used_storage)
             raise BadRequestError(
-                f"You can only upload a maximum of {convert_storage_to_GB(settings.MAX_USER_STORAGE):g} GB. You have used {convert_storage_to_GB(used_storage):.2f} GB. Delete unused files to upload more."
+                f"You can only upload a maximum of {max_gb:g} GB. "
+                f"You have used {used_gb:.2f} GB. Delete unused files to upload more."
             )
         res.append(new_file)
     db.add_all(res)
