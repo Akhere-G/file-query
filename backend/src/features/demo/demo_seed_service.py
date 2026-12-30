@@ -124,17 +124,18 @@ def delete_demo_data(db: Session, s3, demo_user: User):
 def ingest_files(
     db: Session, s3, demo_user: User, project: Project, seed_files: list[SeedFile]
 ):
-    rows = file_service.create_files(
-        db,
-        demo_user.id,
-        project.id,
-        [
-            FileCreate(name=file.name, mime_type=file.mime_type, size=len(file.data))
-            for file in seed_files
-        ],
-    )
+    uploads = []
+    for seed_file in seed_files:
+        uploads.append(
+            FileCreate(
+                name=seed_file.name,
+                mime_type=seed_file.mime_type,
+                size=len(seed_file.data),
+            )
+        )
+    rows = file_service.create_files(db, demo_user.id, project.id, uploads)
 
-    for row, seed_file in zip(rows, seed_files):
+    for row, seed_file in zip(rows, seed_files, strict=True):
         s3.put_object(
             Bucket=settings.AWS_BUCKET_NAME,
             Key=row.storage_key,
@@ -142,9 +143,10 @@ def ingest_files(
             ContentType=seed_file.mime_type,
         )
 
-    files = file_service.confirm_uploads(
-        db, demo_user.id, [ConfirmUploadRequest(id=row.id) for row in rows]
-    )
+    confirmations = []
+    for row in rows:
+        confirmations.append(ConfirmUploadRequest(id=row.id))
+    files = file_service.confirm_uploads(db, demo_user.id, confirmations)
 
     if settings.ENVIRONMENT == "production":
         enqueue_files(files, rename_project=False)

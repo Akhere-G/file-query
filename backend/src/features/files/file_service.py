@@ -65,8 +65,8 @@ def view_file_content(db: Session, file_id: int, expiration=60 * 60):
     try:
         s3_client.head_object(Bucket=bucket_name, Key=file.storage_key)
 
-    except ClientError:
-        raise NotFoundError("File not found")
+    except ClientError as error:
+        raise NotFoundError("File not found") from error
 
     return s3_client.generate_presigned_url(
         ClientMethod="get_object",

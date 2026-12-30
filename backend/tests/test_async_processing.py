@@ -56,7 +56,7 @@ def upload_batch(client, aws_fakes, headers, files, project_id=None):
         uploads.append({"name": name, "mimeType": mime_type, "size": len(data)})
     res = client.post(url, json=uploads, headers=headers)
     assert res.status_code == 200, res.text
-    for presigned, (_, data, _) in zip(res.json()["files"], files):
+    for presigned, (_, data, _) in zip(res.json()["files"], files, strict=True):
         aws_fakes.s3.put(presigned["key"], data)
     ids = []
     confirmations = []

@@ -53,8 +53,8 @@ def get_current_user(db: Session = Depends(get_db), token: str = Depends(oauth_s
         email: str | None = payload.get("sub")
         if email is None:
             raise InvalidCredentialsError()
-    except InvalidTokenError:
-        raise InvalidCredentialsError()
+    except InvalidTokenError as error:
+        raise InvalidCredentialsError() from error
 
     user = get_user_by_email(db, email=email)
 
@@ -110,9 +110,9 @@ def create_user(db: Session, user_in: UserCreate):
         db.commit()
         db.refresh(user)
         return user
-    except IntegrityError:
+    except IntegrityError as error:
         db.rollback()
-        raise ConflictError("A user with this email already exists.")
+        raise ConflictError("A user with this email already exists.") from error
     except Exception:
         db.rollback()
         raise
