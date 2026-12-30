@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from sqlalchemy.orm import Session
 from src import analytics
@@ -22,7 +24,6 @@ from src.limiter import limiter
 from src.settings import settings
 
 router = APIRouter(prefix="/api/files", tags=["Files"])
-import logging
 
 logger = logging.getLogger(__name__)
 
