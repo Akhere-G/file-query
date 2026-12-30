@@ -2,7 +2,10 @@ import json
 import logging
 
 from src import analytics
+from src.database import register_models
 from src.features.files.file_processing_service import process_file
+
+register_models()
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
