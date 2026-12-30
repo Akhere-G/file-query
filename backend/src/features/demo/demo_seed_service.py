@@ -176,7 +176,7 @@ def wait_for_processing(db: Session, project: Project):
 
 def ask_question(db: Session, demo_user: User, project: Project, question: str):
     """Ask via the normal chat flow, backing off exponentially when throttled."""
-    for attempt in range(ASK_MAX_RETRIES + 1):
+    for attempt in range(ASK_MAX_RETRIES):
         last_message_id = db.scalar(
             select(func.coalesce(func.max(Message.id), 0)).where(
                 Message.project_id == project.id
@@ -188,7 +188,7 @@ def ask_question(db: Session, demo_user: User, project: Project, question: str):
             )
         except ClientError as err:
             throttled = err.response["Error"]["Code"] == "ThrottlingException"
-            if not throttled or attempt == ASK_MAX_RETRIES:
+            if not throttled:
                 raise
 
             # Drop the user message the failed attempt saved so the retry doesn't
@@ -204,6 +204,9 @@ def ask_question(db: Session, demo_user: User, project: Project, question: str):
             delay = ASK_BASE_DELAY_SECONDS * 2**attempt
             logger.warning("Throttled by Bedrock. Retrying in %ss", delay)
             time.sleep(delay)
+    return chat_service.send_user_message(
+        db, demo_user.id, project.id, question, track=False
+    )
 
 
 def seed(seed_project: SeedProject) -> int:
