@@ -51,7 +51,8 @@ def extract_pdf(file: bytes) -> str:
     with pymupdf.open(stream=file, filetype="pdf") as document:
         if document.page_count > settings.MAX_PDF_PAGES:
             raise ProcessingLimitError(
-                f"This PDF has more than {settings.MAX_PDF_PAGES} pages, which is too many to process."
+                f"This PDF has more than {settings.MAX_PDF_PAGES} pages, "
+                "which is too many to process."
             )
         text = cast(
             str,
@@ -107,7 +108,9 @@ EXTRACTION_METHODS = {
     "text/markdown": extract_text,
     "text/csv": extract_csv,
     "application/pdf": extract_pdf,
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": extract_docx,
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (
+        extract_docx
+    ),
     "application/msword": extract_doc,
 }
 

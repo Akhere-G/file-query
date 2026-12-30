@@ -1,4 +1,5 @@
-"""Delete the demo account's projects, files and chats, then rebuild them from example-docs.
+"""Delete the demo account's projects, files and chats, then rebuild them from
+example-docs.
 
 Usage (from backend/):
     python -m src.scripts.seed_demo           # prints the target, changes nothing

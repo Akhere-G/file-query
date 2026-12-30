@@ -10,13 +10,16 @@ from src.settings import settings
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Delete ALL chat messages and chunks, then re-embed every processed file."
+        description=(
+            "Delete ALL chat messages and chunks, then re-embed every processed file."
+        )
     )
     parser.add_argument("--apply", action="store_true", help="make changes")
     args = parser.parse_args()
 
     print(
-        f"Target: {engine.url.render_as_string(hide_password=True)} ({settings.ENVIRONMENT})"
+        f"Target: {engine.url.render_as_string(hide_password=True)} "
+        f"({settings.ENVIRONMENT})"
     )
     if settings.ENVIRONMENT == "production":
         print("Refusing to run against production.")
@@ -28,7 +31,8 @@ def main() -> int:
                 select(func.count(File.id)).where(File.status == FileStatus.processed)
             )
             print(
-                f"Would delete all messages and chunks and reprocess {count} file(s). Use --apply."
+                "Would delete all messages and chunks and reprocess "
+                f"{count} file(s). Use --apply."
             )
             return 0
 

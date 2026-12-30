@@ -20,8 +20,8 @@ if parsed.hostname not in {"localhost", "127.0.0.1"} or not parsed.path.endswith
 ):
     sys.exit("E2E_DATABASE_URL must point at localhost and a database ending in _test")
 
-# Never pick up backend/.env (it points at real cloud services): run from an empty directory
-# and stop python-dotenv from loading it either.
+# Never pick up backend/.env (it points at real cloud services): run from an empty
+# directory and stop python-dotenv from loading it either.
 os.chdir(tempfile.mkdtemp(prefix="filequery-e2e-"))
 sys.path.insert(0, str(BACKEND_DIR))
 

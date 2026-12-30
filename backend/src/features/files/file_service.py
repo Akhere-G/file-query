@@ -117,8 +117,11 @@ def create_files(
 
         if (used_storage + upload_size) > settings.MAX_USER_STORAGE:
             analytics.capture("usage_limit_reached", user_id, limit="storage")
+            max_gb = convert_storage_to_GB(settings.MAX_USER_STORAGE)
+            used_gb = convert_storage_to_GB(used_storage)
             raise BadRequestError(
-                f"You can only upload a maximum of {convert_storage_to_GB(settings.MAX_USER_STORAGE):g} GB. You have used {convert_storage_to_GB(used_storage):.2f} GB. Delete unused files to upload more."
+                f"You can only upload a maximum of {max_gb:g} GB. "
+                f"You have used {used_gb:.2f} GB. Delete unused files to upload more."
             )
         res.append(new_file)
     db.add_all(res)

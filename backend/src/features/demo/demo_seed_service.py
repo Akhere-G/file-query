@@ -173,7 +173,7 @@ def wait_for_processing(db: Session, project: Project):
 
 
 def ask_question(db: Session, demo_user: User, project: Project, question: str):
-    """Ask via the normal chat flow, backing off exponentially when Bedrock throttles."""
+    """Ask via the normal chat flow, backing off exponentially when throttled."""
     for attempt in range(ASK_MAX_RETRIES + 1):
         last_message_id = db.scalar(
             select(func.coalesce(func.max(Message.id), 0)).where(
@@ -189,7 +189,8 @@ def ask_question(db: Session, demo_user: User, project: Project, question: str):
             if not throttled or attempt == ASK_MAX_RETRIES:
                 raise
 
-            # Drop the user message the failed attempt saved so the retry doesn't repeat it.
+            # Drop the user message the failed attempt saved so the retry doesn't
+            # repeat it.
             db.rollback()
             db.execute(
                 delete(Message).where(

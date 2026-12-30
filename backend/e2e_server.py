@@ -1,8 +1,8 @@
 """Backend for the Playwright end-to-end tests.
 
-Runs the real FastAPI app, database schema and ingestion pipeline, but against a throwaway
-Postgres database and with S3, SQS and Bedrock replaced by the in-memory fakes from
-tests/fakes.py. Nothing here can reach AWS or the production database.
+Runs the real FastAPI app, database schema and ingestion pipeline, but against a
+throwaway Postgres database and with S3, SQS and Bedrock replaced by the in-memory
+fakes from tests/fakes.py. Nothing here can reach AWS or the production database.
 
     ../.venv-or-venv/bin/python e2e_server.py
 
@@ -34,7 +34,7 @@ Base.metadata.create_all(engine)
 
 
 class BrowserReachableS3(FakeS3):
-    """Presigned POSTs point at this server, which enforces the same conditions S3 would."""
+    """Presigned POSTs point at this server, which enforces S3's conditions."""
 
     def __init__(self):
         super().__init__()
@@ -51,8 +51,9 @@ class BrowserReachableS3(FakeS3):
 fakes = Fakes().use_semantic()
 fakes.s3 = BrowserReachableS3()
 
-# Real embedding takes a moment; without a delay a file would be "processed" before the UI
-# ever shows the processing state, which is the behaviour the end-to-end tests want to see.
+# Real embedding takes a moment; without a delay a file would be "processed" before
+# the UI ever shows the processing state, which is the behaviour the end-to-end tests
+# want to see.
 EMBED_DELAY_SECONDS = float(os.environ.get("E2E_EMBED_DELAY_SECONDS", "1.5"))
 _embed = fakes.bedrock.invoke_model
 
