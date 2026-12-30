@@ -25,27 +25,39 @@ def demo(client, db):
 
 def ask(client, project_id, headers):
     return client.post(
-        f"/api/projects/{project_id}/messages", json={"content": "banana"}, headers=headers
+        f"/api/projects/{project_id}/messages",
+        json={"content": "banana"},
+        headers=headers,
     )
 
 
 def test_demo_can_read(client, demo):
     project_id, headers = demo
     assert client.get("/api/projects", headers=headers).status_code == 200
-    assert client.get(f"/api/projects/{project_id}/files", headers=headers).status_code == 200
-    assert client.get(f"/api/projects/{project_id}/messages", headers=headers).status_code == 200
+    assert (
+        client.get(f"/api/projects/{project_id}/files", headers=headers).status_code
+        == 200
+    )
+    assert (
+        client.get(f"/api/projects/{project_id}/messages", headers=headers).status_code
+        == 200
+    )
 
 
 def test_demo_cannot_change_anything(client, demo):
     project_id, headers = demo
-    file_id = client.get(f"/api/projects/{project_id}/files", headers=headers).json()[0]["id"]
+    file_id = client.get(f"/api/projects/{project_id}/files", headers=headers).json()[
+        0
+    ]["id"]
     body = [{"name": "a.txt", "mimeType": "text/plain", "size": 5}]
 
     responses = [
         client.post("/api/files", json=body, headers=headers),
         client.post("/api/files/confirm", json=[{"id": file_id}], headers=headers),
         client.delete(f"/api/files/{file_id}", headers=headers),
-        client.patch(f"/api/projects/{project_id}", json={"name": "x"}, headers=headers),
+        client.patch(
+            f"/api/projects/{project_id}", json={"name": "x"}, headers=headers
+        ),
         client.delete(f"/api/projects/{project_id}", headers=headers),
     ]
 

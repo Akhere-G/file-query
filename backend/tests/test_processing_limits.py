@@ -12,7 +12,9 @@ def first_file(client, headers, project_id):
 
 def test_too_many_files_in_one_request(client, make_user):
     _, headers = make_user()
-    body = [{"name": f"{i}.txt", "mimeType": "text/plain", "size": 5} for i in range(11)]
+    body = [
+        {"name": f"{i}.txt", "mimeType": "text/plain", "size": 5} for i in range(11)
+    ]
     assert client.post("/api/files", json=body, headers=headers).status_code == 400
 
 
@@ -22,7 +24,9 @@ def test_oversize_file_rejected_at_upload(client, make_user):
     assert client.post("/api/files", json=body, headers=headers).status_code == 422
 
 
-def test_chunk_cap_stops_processing_before_any_embedding(client, make_user, aws_fakes, monkeypatch):
+def test_chunk_cap_stops_processing_before_any_embedding(
+    client, make_user, aws_fakes, monkeypatch
+):
     monkeypatch.setattr(settings, "MAX_CHUNKS_PER_FILE", 3)
     _, headers = make_user()
     text = " ".join(f"word{i}" for i in range(3000)).encode()
@@ -36,7 +40,9 @@ def test_chunk_cap_stops_processing_before_any_embedding(client, make_user, aws_
 def test_text_cap(client, make_user, aws_fakes, monkeypatch):
     monkeypatch.setattr(settings, "MAX_EXTRACTED_CHARS", 100)
     _, headers = make_user()
-    project_id, _, _ = upload_and_confirm(client, aws_fakes, headers, "a.txt", b"x" * 500)
+    project_id, _, _ = upload_and_confirm(
+        client, aws_fakes, headers, "a.txt", b"x" * 500
+    )
     file = first_file(client, headers, project_id)
     assert file["status"] == "error"
     assert "too much text" in file["error"]
@@ -56,7 +62,9 @@ def test_pdf_page_cap(client, make_user, aws_fakes, monkeypatch):
     assert "pages" in file["error"]
 
 
-def test_chunks_are_embedded_without_a_title_call_per_chunk(client, make_user, aws_fakes):
+def test_chunks_are_embedded_without_a_title_call_per_chunk(
+    client, make_user, aws_fakes
+):
     _, headers = make_user()
     text = ("Bananas are yellow. " * 400).encode()
     project_id, _, _ = upload_and_confirm(client, aws_fakes, headers, "a.txt", text)

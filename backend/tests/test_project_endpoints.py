@@ -24,12 +24,17 @@ def count_queries():
 
 def add_conversation(db, project_id, turns=30, citations=5):
     file = db.query(File).filter_by(project_id=project_id).one()
-    chunks = [Chunk(file_id=file.id, content=f"chunk {i}", title=f"t{i}") for i in range(citations)]
+    chunks = [
+        Chunk(file_id=file.id, content=f"chunk {i}", title=f"t{i}")
+        for i in range(citations)
+    ]
     db.add_all(chunks)
     db.flush()
     for i in range(turns):
         db.add(Message(content=f"q{i}", owner=MessageOwner.user, project_id=project_id))
-        answer = Message(content=f"a{i}", owner=MessageOwner.assistant, project_id=project_id)
+        answer = Message(
+            content=f"a{i}", owner=MessageOwner.assistant, project_id=project_id
+        )
         answer.chunks = chunks
         db.add(answer)
     db.commit()

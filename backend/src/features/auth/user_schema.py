@@ -19,7 +19,9 @@ class User(UserBase):
 
 class UserCreate(UserBase):
     password: str = Field(
-        min_length=8, max_length=128, description="Must be between 8 and 128 characters."
+        min_length=8,
+        max_length=128,
+        description="Must be between 8 and 128 characters.",
     )
 
     @field_validator("password")

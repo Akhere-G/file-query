@@ -12,7 +12,9 @@ def test_non_positive_sizes_rejected(client, make_user, size):
     assert client.post("/api/files", json=body, headers=headers).status_code == 422
 
 
-def test_over_quota_files_are_all_errored_at_confirm(client, make_user, aws_fakes, monkeypatch):
+def test_over_quota_files_are_all_errored_at_confirm(
+    client, make_user, aws_fakes, monkeypatch
+):
     monkeypatch.setattr(settings, "MAX_USER_STORAGE", 15)
     _, headers = make_user()
     body = [{"name": f"{i}.txt", "mimeType": "text/plain", "size": 5} for i in range(3)]
@@ -21,9 +23,13 @@ def test_over_quota_files_are_all_errored_at_confirm(client, make_user, aws_fake
         aws_fakes.s3.put(file["key"], b"x" * 10)
 
     ids = [{"id": file["id"]} for file in res.json()["files"]]
-    assert client.post("/api/files/confirm", json=ids, headers=headers).status_code == 200
+    assert (
+        client.post("/api/files/confirm", json=ids, headers=headers).status_code == 200
+    )
 
-    files = client.get(f"/api/projects/{res.json()['projectId']}/files", headers=headers).json()
+    files = client.get(
+        f"/api/projects/{res.json()['projectId']}/files", headers=headers
+    ).json()
     statuses = [file["status"] for file in files]
     assert "pending" not in statuses
     assert statuses.count("error") == 2
@@ -67,5 +73,10 @@ def test_deleting_a_project_removes_pending_objects_too(client, make_user, aws_f
     )
     file = res.json()["files"][0]
     aws_fakes.s3.put(file["key"], b"12345")
-    assert client.delete(f"/api/projects/{res.json()['projectId']}", headers=headers).status_code == 200
+    assert (
+        client.delete(
+            f"/api/projects/{res.json()['projectId']}", headers=headers
+        ).status_code
+        == 200
+    )
     assert file["key"] in aws_fakes.s3.deleted

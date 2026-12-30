@@ -179,7 +179,9 @@ def create_message_pair(
     chunks: list[Chunk] | None = None,
 ):
     try:
-        db.add(Message(content=question, owner=MessageOwner.user, project_id=project_id))
+        db.add(
+            Message(content=question, owner=MessageOwner.user, project_id=project_id)
+        )
         db.flush()
 
         ai_message = Message(

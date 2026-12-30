@@ -21,7 +21,9 @@ def chunk(content):
 
 
 class TestGenerateEmbedding:
-    def test_requests_a_normalised_1024_dimension_titan_embedding(self, aws_fakes, monkeypatch):
+    def test_requests_a_normalised_1024_dimension_titan_embedding(
+        self, aws_fakes, monkeypatch
+    ):
         seen = {}
         original = aws_fakes.bedrock.invoke_model
 
@@ -97,7 +99,10 @@ class TestGetResponse:
 
 class TestRewriteQuery:
     def test_prompt_contains_the_conversation_and_the_question(self, aws_fakes):
-        rewrite_query("what about its price?", "user: tell me about the X100\nassistant: it is a drill")
+        rewrite_query(
+            "what about its price?",
+            "user: tell me about the X100\nassistant: it is a drill",
+        )
 
         prompt = aws_fakes.bedrock.prompts[0]
         assert "user: tell me about the X100" in prompt
@@ -106,16 +111,23 @@ class TestRewriteQuery:
 
     def test_returns_the_rewritten_query_trimmed(self, aws_fakes):
         aws_fakes.bedrock.rewrites["what about its price?"] = "  X100 drill price \n"
-        assert rewrite_query("what about its price?", "user: X100") == "X100 drill price"
+        assert (
+            rewrite_query("what about its price?", "user: X100") == "X100 drill price"
+        )
 
     def test_standalone_question_is_returned_unchanged(self, aws_fakes):
-        assert rewrite_query("When was the company founded?", "") == "When was the company founded?"
+        assert (
+            rewrite_query("When was the company founded?", "")
+            == "When was the company founded?"
+        )
 
     @pytest.mark.parametrize("model_reply", [None, ""])
     def test_empty_model_reply_falls_back_to_the_original_question(
         self, aws_fakes, monkeypatch, model_reply
     ):
-        monkeypatch.setattr(embedding_service, "get_response", lambda prompt: model_reply)
+        monkeypatch.setattr(
+            embedding_service, "get_response", lambda prompt: model_reply
+        )
         assert rewrite_query("original?", "user: hi") == "original?"
 
     @pytest.mark.xfail(
@@ -142,7 +154,11 @@ class TestRerank:
 
     def test_results_are_returned_in_the_order_the_reranker_chose(self, aws_fakes):
         aws_fakes.use_semantic()
-        chunks = [chunk("bananas are yellow"), chunk("cats purr loudly"), chunk("how cats purr")]
+        chunks = [
+            chunk("bananas are yellow"),
+            chunk("cats purr loudly"),
+            chunk("how cats purr"),
+        ]
 
         result = rerank_chunks("why do cats purr", chunks, limit=3)
 
@@ -159,4 +175,6 @@ class TestRerank:
 
     def test_query_and_chunk_texts_are_sent_to_the_reranker(self, aws_fakes):
         rerank_chunks("my query", [chunk("first"), chunk("second")])
-        assert aws_fakes.agent.calls == [{"query": "my query", "texts": ["first", "second"]}]
+        assert aws_fakes.agent.calls == [
+            {"query": "my query", "texts": ["first", "second"]}
+        ]

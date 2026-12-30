@@ -19,13 +19,17 @@ from typing import Annotated
 from urllib.parse import urlparse
 
 BACKEND_DIR = Path(__file__).resolve().parent
-DATABASE_URL = os.environ.get("E2E_DATABASE_URL", "postgresql://test@localhost:5433/filequery_e2e_test")
+DATABASE_URL = os.environ.get(
+    "E2E_DATABASE_URL", "postgresql://test@localhost:5433/filequery_e2e_test"
+)
 PORT = int(os.environ.get("E2E_PORT", "8000"))
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
 PUBLIC_URL = os.environ.get("E2E_PUBLIC_URL", f"http://localhost:{PORT}")
 
 parsed = urlparse(DATABASE_URL)
-if parsed.hostname not in {"localhost", "127.0.0.1"} or not parsed.path.endswith("_test"):
+if parsed.hostname not in {"localhost", "127.0.0.1"} or not parsed.path.endswith(
+    "_test"
+):
     sys.exit("E2E_DATABASE_URL must point at localhost and a database ending in _test")
 
 # Never pick up backend/.env (it points at real cloud services): run from an empty directory
@@ -53,7 +57,9 @@ os.environ.update(
         "FRONTEND_URL": FRONTEND_URL,
         "POSTHOG_API_KEY": "",
         "POSTHOG_ID_SALT": "",
-        "INTERNAL_API_SECRET": os.environ.get("INTERNAL_API_SECRET", "e2e-internal-secret"),
+        "INTERNAL_API_SECRET": os.environ.get(
+            "INTERNAL_API_SECRET", "e2e-internal-secret"
+        ),
     }
 )
 
@@ -68,7 +74,11 @@ def recreate_database():
     )
     admin.autocommit = True
     with admin.cursor() as cursor:
-        cursor.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))
+        cursor.execute(
+            sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
+                sql.Identifier(name)
+            )
+        )
         cursor.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
     admin.close()
 
@@ -146,12 +156,18 @@ demo_service.get_redis = lambda: _redis
 
 
 @app.post("/__fake_s3/upload", status_code=204)
-async def fake_s3_upload(key: Annotated[str, Form()], file: Annotated[UploadFile, File()]):
+async def fake_s3_upload(
+    key: Annotated[str, Form()], file: Annotated[UploadFile, File()]
+):
     data = await file.read()
     for condition in fakes.s3.conditions.get(key, []):
-        is_size_rule = isinstance(condition, list) and condition[0] == "content-length-range"
+        is_size_rule = (
+            isinstance(condition, list) and condition[0] == "content-length-range"
+        )
         if is_size_rule and not condition[1] <= len(data) <= condition[2]:
-            raise HTTPException(status_code=403, detail="EntityTooLarge or EntityTooSmall")
+            raise HTTPException(
+                status_code=403, detail="EntityTooLarge or EntityTooSmall"
+            )
     fakes.s3.put(key, data)
 
 

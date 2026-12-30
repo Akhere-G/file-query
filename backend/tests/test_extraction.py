@@ -103,7 +103,10 @@ class TestPdf:
             extract_pdf(make_pdf(["a", "b", "c"]))
 
     def test_clean_text_joins_hyphen_free_line_breaks_and_collapses_whitespace(self):
-        assert clean_text("inter\nnational   trade\t\tpolicy") == "international trade policy"
+        assert (
+            clean_text("inter\nnational   trade\t\tpolicy")
+            == "international trade policy"
+        )
         assert clean_text("one\n\n\n\n\ntwo") == "one\n\ntwo"
         assert clean_text("  padded  ") == "padded"
 
@@ -207,7 +210,8 @@ class TestExtractFile:
         }
 
     @pytest.mark.parametrize(
-        "mime_type", ["image/png", "application/zip", "application/json", "", "TEXT/PLAIN"]
+        "mime_type",
+        ["image/png", "application/zip", "application/json", "", "TEXT/PLAIN"],
     )
     def test_unsupported_types_are_rejected(self, mime_type):
         with pytest.raises(ValueError, match="Unsupported file type"):

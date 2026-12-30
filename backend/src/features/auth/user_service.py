@@ -85,7 +85,9 @@ def get_user_by_email(db: Session, email: str):
 
 def authenticate(db: Session, email: str, password: str) -> User | None:
     user = get_user_by_email(db, email=email)
-    password_ok = check_password_hash(password, user.password_hash if user else DUMMY_HASH)
+    password_ok = check_password_hash(
+        password, user.password_hash if user else DUMMY_HASH
+    )
     if user is None or user.is_demo or not password_ok:
         return None
     return user

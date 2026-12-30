@@ -7,8 +7,12 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
 if TEST_DATABASE_URL:
     parsed = urlparse(TEST_DATABASE_URL)
-    if parsed.hostname not in {"localhost", "127.0.0.1"} or not parsed.path.endswith("_test"):
-        pytest.exit("TEST_DATABASE_URL must point at localhost and a database ending in _test")
+    if parsed.hostname not in {"localhost", "127.0.0.1"} or not parsed.path.endswith(
+        "_test"
+    ):
+        pytest.exit(
+            "TEST_DATABASE_URL must point at localhost and a database ending in _test"
+        )
 
 # Unit tests (-m unit) never touch the database, so the engine is only created lazily.
 # Without TEST_DATABASE_URL this placeholder is never connected to; the `engine`
@@ -52,7 +56,9 @@ def engine():
     from sqlalchemy import text
 
     if not TEST_DATABASE_URL:
-        pytest.exit("Set TEST_DATABASE_URL to a local Postgres database ending in _test")
+        pytest.exit(
+            "Set TEST_DATABASE_URL to a local Postgres database ending in _test"
+        )
 
     from src.database import Base, engine
     from src.main import register_models

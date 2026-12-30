@@ -12,11 +12,15 @@ def user(make_user):
 
 class TestRename:
     @pytest.mark.parametrize("name", ["", "   ", "x" * 256])
-    def test_invalid_names_are_rejected_and_the_name_is_unchanged(self, client, db, user, name):
+    def test_invalid_names_are_rejected_and_the_name_is_unchanged(
+        self, client, db, user, name
+    ):
         me, headers = user
         project_id = add_project(db, me["id"], "Original")
 
-        res = client.patch(f"/api/projects/{project_id}", json={"name": name}, headers=headers)
+        res = client.patch(
+            f"/api/projects/{project_id}", json={"name": name}, headers=headers
+        )
 
         assert res.status_code == 400
         db.expire_all()
@@ -26,7 +30,9 @@ class TestRename:
         me, headers = user
         project_id = add_project(db, me["id"], "Original")
 
-        res = client.patch(f"/api/projects/{project_id}", json={"name": "  Renamed  "}, headers=headers)
+        res = client.patch(
+            f"/api/projects/{project_id}", json={"name": "  Renamed  "}, headers=headers
+        )
 
         assert res.status_code == 200
         assert res.json() == {"id": project_id, "name": "Renamed"}
@@ -34,12 +40,22 @@ class TestRename:
     def test_the_longest_allowed_name_is_accepted(self, client, db, user):
         me, headers = user
         project_id = add_project(db, me["id"])
-        assert client.patch(f"/api/projects/{project_id}", json={"name": "x" * 255}, headers=headers).status_code == 200
+        assert (
+            client.patch(
+                f"/api/projects/{project_id}", json={"name": "x" * 255}, headers=headers
+            ).status_code
+            == 200
+        )
 
     def test_missing_name_field_is_a_validation_error(self, client, db, user):
         me, headers = user
         project_id = add_project(db, me["id"])
-        assert client.patch(f"/api/projects/{project_id}", json={}, headers=headers).status_code == 422
+        assert (
+            client.patch(
+                f"/api/projects/{project_id}", json={}, headers=headers
+            ).status_code
+            == 422
+        )
 
 
 class TestListingAndIsolation:
@@ -49,8 +65,12 @@ class TestListingAndIsolation:
         alice_project = add_project(db, alice["id"], "Alice's")
         bob_project = add_project(db, bob["id"], "Bob's")
 
-        assert [p["id"] for p in client.get("/api/projects", headers=alice_headers).json()] == [alice_project]
-        assert [p["id"] for p in client.get("/api/projects", headers=bob_headers).json()] == [bob_project]
+        assert [
+            p["id"] for p in client.get("/api/projects", headers=alice_headers).json()
+        ] == [alice_project]
+        assert [
+            p["id"] for p in client.get("/api/projects", headers=bob_headers).json()
+        ] == [bob_project]
 
     def test_file_listings_never_include_other_projects_files(self, client, db, user):
         me, headers = user
@@ -59,7 +79,10 @@ class TestListingAndIsolation:
         add_file_with_chunks(db, first, ["one"], name="first.md")
         add_file_with_chunks(db, second, ["two"], name="second.md")
 
-        names = [f["name"] for f in client.get(f"/api/projects/{first}/files", headers=headers).json()]
+        names = [
+            f["name"]
+            for f in client.get(f"/api/projects/{first}/files", headers=headers).json()
+        ]
 
         assert names == ["first.md"]
 
@@ -68,10 +91,18 @@ class TestListingAndIsolation:
 
 
 class TestDeleting:
-    def test_deleting_a_project_removes_everything_that_belongs_to_it(self, client, db, aws_fakes, user):
+    def test_deleting_a_project_removes_everything_that_belongs_to_it(
+        self, client, db, aws_fakes, user
+    ):
         _, headers = user
-        project_id, file_id, _ = upload_and_confirm(client, aws_fakes, headers, "a.txt", b"hello there")
-        client.post(f"/api/projects/{project_id}/messages", json={"content": "hello"}, headers=headers)
+        project_id, file_id, _ = upload_and_confirm(
+            client, aws_fakes, headers, "a.txt", b"hello there"
+        )
+        client.post(
+            f"/api/projects/{project_id}/messages",
+            json={"content": "hello"},
+            headers=headers,
+        )
         key = db.get(File, file_id).storage_key
         assert db.query(Citation).count() == 1
 

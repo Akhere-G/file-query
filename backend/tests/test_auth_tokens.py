@@ -6,13 +6,22 @@ import pytest
 from src.settings import settings
 
 
-def token(sub="user@example.com", *, key=None, algorithm="HS256", expires=timedelta(minutes=5), **extra):
+def token(
+    sub="user@example.com",
+    *,
+    key=None,
+    algorithm="HS256",
+    expires=timedelta(minutes=5),
+    **extra,
+):
     claims = {**extra}
     if sub is not None:
         claims["sub"] = sub
     if expires is not None:
         claims["exp"] = datetime.now(UTC) + expires
-    return jwt.encode(claims, key if key is not None else settings.SECRET_KEY, algorithm=algorithm)
+    return jwt.encode(
+        claims, key if key is not None else settings.SECRET_KEY, algorithm=algorithm
+    )
 
 
 @pytest.fixture
@@ -42,18 +51,31 @@ def test_a_genuine_token_is_accepted(client, registered):
                 "signed token without an expiry never expires",
             ),
         ),
-        pytest.param(lambda: token(key="another-secret-another-secret-another-secret"), id="wrong-signature"),
-        pytest.param(lambda: token(key=settings.SECRET_KEY * 2, algorithm="HS512"), id="wrong-algorithm"),
+        pytest.param(
+            lambda: token(key="another-secret-another-secret-another-secret"),
+            id="wrong-signature",
+        ),
+        pytest.param(
+            lambda: token(key=settings.SECRET_KEY * 2, algorithm="HS512"),
+            id="wrong-algorithm",
+        ),
         pytest.param(lambda: token(sub=None), id="no-subject"),
         pytest.param(lambda: token(sub="ghost@example.com"), id="user-does-not-exist"),
-        pytest.param(lambda: jwt.encode({"sub": "user@example.com"}, key="", algorithm="none"), id="alg-none"),
+        pytest.param(
+            lambda: jwt.encode({"sub": "user@example.com"}, key="", algorithm="none"),
+            id="alg-none",
+        ),
         pytest.param(lambda: "not.a.jwt", id="garbage"),
         pytest.param(lambda: "", id="empty"),
     ],
 )
 def test_invalid_tokens_are_rejected(client, registered, bad_token):
     bearer = bad_token()
-    res = me(client, bearer) if bearer else client.get("/api/auth/me", headers={"Authorization": "Bearer "})
+    res = (
+        me(client, bearer)
+        if bearer
+        else client.get("/api/auth/me", headers={"Authorization": "Bearer "})
+    )
     assert res.status_code == 401
 
 
@@ -94,9 +116,19 @@ def test_demo_accounts_cannot_sign_in_with_a_password(client, db):
     from src.features.auth.user_model import User
     from src.features.auth.user_service import get_password_hash
 
-    db.add(User(username="Demo", email="demo@example.com", password_hash=get_password_hash("Passw0rdTest"), is_demo=True))
+    db.add(
+        User(
+            username="Demo",
+            email="demo@example.com",
+            password_hash=get_password_hash("Passw0rdTest"),
+            is_demo=True,
+        )
+    )
     db.commit()
 
-    res = client.post("/api/auth/login", json={"email": "demo@example.com", "password": "Passw0rdTest"})
+    res = client.post(
+        "/api/auth/login",
+        json={"email": "demo@example.com", "password": "Passw0rdTest"},
+    )
 
     assert res.status_code == 401

@@ -108,7 +108,9 @@ def confirm_uploads(
         except Exception:
             logger.exception("Could not enqueue files")
             file_service.mark_files_error(
-                db, files, "Could not start processing this file. Please upload it again."
+                db,
+                files,
+                "Could not start processing this file. Please upload it again.",
             )
     else:
         logger.info("local file processing")
