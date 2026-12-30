@@ -1,5 +1,6 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from sqlalchemy.orm import Session
+
 from src import analytics
 from src.database import get_db
 from src.exceptions import BadRequestError, NotFoundError, TooManyRequestsError
@@ -7,6 +8,7 @@ from src.features.auth.user_model import User
 from src.features.auth.user_service import get_current_user
 from src.features.demo.demo_guard import block_demo
 from src.features.files import file_service
+from src.features.files.file_model import DEFAULT_PROJECT_NAME
 from src.features.files.file_processing_service import (
     enqueue_files,
     process_files_locally,
@@ -16,7 +18,6 @@ from src.features.files.file_schema import (
     FileCreate,
     FileResponse,
 )
-from src.features.files.file_model import DEFAULT_PROJECT_NAME
 from src.features.project import project_service
 from src.limiter import limiter
 from src.settings import settings

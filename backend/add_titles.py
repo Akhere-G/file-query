@@ -1,12 +1,12 @@
 from sqlalchemy import select
-from src.database import SessionLocal
-from src.features.auth.user_model import User
-from src.features.chat.message_model import Citation, Message
+
+from src.database import SessionLocal, register_models
 from src.features.files.embedding_service import get_response
-from src.features.files.file_model import Chunk, File, FileStatus, Project
+from src.features.files.file_model import Chunk
 
 
 def main() -> None:
+    register_models()
     with SessionLocal() as db:
         chunks = db.scalars(select(Chunk)).all()
 

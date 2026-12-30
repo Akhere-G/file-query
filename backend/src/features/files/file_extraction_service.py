@@ -7,6 +7,7 @@ from typing import cast
 import pymupdf
 import pymupdf4llm
 from docx import Document
+
 from src.exceptions import ProcessingLimitError
 from src.settings import settings
 

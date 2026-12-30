@@ -1,5 +1,8 @@
-from pydantic import EmailStr, ConfigDict, Field, field_validator, BaseModel as Base
 import re
+
+from pydantic import BaseModel as Base
+from pydantic import EmailStr, Field, field_validator
+
 from src.schemas import BaseModel
 
 

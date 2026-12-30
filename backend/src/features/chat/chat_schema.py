@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Annotated
 
 from pydantic import Field, StringConstraints, model_validator
+
 from src.features.files.file_schema import ChunkResponse
 from src.schemas import BaseModel
 

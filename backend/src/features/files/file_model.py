@@ -4,9 +4,9 @@ from uuid import uuid4
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import Enum, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from src.database import Base
 from src.settings import settings
-
 
 DEFAULT_PROJECT_NAME = "New Project"
 
