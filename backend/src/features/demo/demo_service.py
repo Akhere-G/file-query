@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 
 import redis
 from src.exceptions import TooManyRequestsError
@@ -14,7 +14,7 @@ def get_redis():
 
 def enforce_daily_chat_limit():
     client = get_redis()
-    key = f"demo:chat:{datetime.now(timezone.utc):%Y-%m-%d}"
+    key = f"demo:chat:{datetime.now(UTC):%Y-%m-%d}"
     count = client.incr(key)
     if count == 1:
         client.expire(key, 2 * 24 * 60 * 60)
@@ -29,7 +29,7 @@ def enforce_daily_chat_limit():
 def to_transient_message(
     project_id: int, answer: str, chunks: list[Chunk]
 ) -> MessageResponse:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return MessageResponse(
         id=-int(now.timestamp() * 1000),
         project_id=project_id,
