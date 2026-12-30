@@ -59,7 +59,9 @@ def test_upload_limit_is_per_user(client, make_user):
     body = [{"name": "a.txt", "mimeType": "text/plain", "size": 5}]
     project_id = client.post("/api/files", json=body, headers=first).json()["projectId"]
     codes = [
-        client.post(f"/api/files?project_id={project_id}", json=body, headers=first).status_code
+        client.post(
+            f"/api/files?project_id={project_id}", json=body, headers=first
+        ).status_code
         for _ in range(21)
     ]
     assert 429 in codes
@@ -71,11 +73,20 @@ def test_rate_limit_key():
     assert rate_limit_key(request_with({})) == "ip:10.0.0.1"
     assert rate_limit_key(request_with(forwarded)) == "ip:203.0.113.7"
     assert rate_limit_key(request_with({"X-Client-IP": "203.0.113.7"})) == "ip:10.0.0.1"
-    user_headers = {**forwarded, "Authorization": f"Bearer {token(sub='a@example.com')}"}
+    user_headers = {
+        **forwarded,
+        "Authorization": f"Bearer {token(sub='a@example.com')}",
+    }
     assert rate_limit_key(request_with(user_headers)) == "user:a@example.com"
-    demo_headers = {**forwarded, "Authorization": f"Bearer {token(sub='d@example.com', demo=True)}"}
+    demo_headers = {
+        **forwarded,
+        "Authorization": f"Bearer {token(sub='d@example.com', demo=True)}",
+    }
     assert rate_limit_key(request_with(demo_headers)) == "ip:203.0.113.7"
-    assert rate_limit_key(request_with({"Authorization": "Bearer garbage"})) == "ip:10.0.0.1"
+    assert (
+        rate_limit_key(request_with({"Authorization": "Bearer garbage"}))
+        == "ip:10.0.0.1"
+    )
 
 
 def test_every_limited_route_is_registered_with_its_limit():
@@ -88,7 +99,9 @@ def test_every_limited_route_is_registered_with_its_limit():
     for module in (user_routes, chat_routes, file_routes):
         for route in module.router.routes:
             original = inspect.unwrap(route.endpoint)
-            registered[f"{original.__module__}.{original.__name__}"] = route.endpoint is not original
+            registered[f"{original.__module__}.{original.__name__}"] = (
+                route.endpoint is not original
+            )
 
     assert limiter._route_limits
     for name in limiter._route_limits:

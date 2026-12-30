@@ -56,7 +56,9 @@ def upload_batch(client, aws_fakes, headers, files, project_id=None):
     for presigned, (_, data, _) in zip(res.json()["files"], files):
         aws_fakes.s3.put(presigned["key"], data)
     ids = [f["id"] for f in res.json()["files"]]
-    confirm = client.post("/api/files/confirm", json=[{"id": i} for i in ids], headers=headers)
+    confirm = client.post(
+        "/api/files/confirm", json=[{"id": i} for i in ids], headers=headers
+    )
     assert confirm.status_code == 200, confirm.text
     return res.json()["projectId"], ids
 
@@ -71,7 +73,9 @@ class TestEnqueueing:
     def test_confirming_an_upload_only_queues_work_and_leaves_the_file_processing(
         self, client, db, aws_fakes, headers, production
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
 
         assert file_state(db, ids[0]) == (FileStatus.processing, None, 0)
         assert len(aws_fakes.sqs.sent) == 1
@@ -89,7 +93,10 @@ class TestEnqueueing:
         first, second = aws_fakes.sqs.sent
         assert [first["file_id"], second["file_id"]] == ids
         assert {first["project_id"], second["project_id"]} == {project_id}
-        assert (first["mime_type"], second["mime_type"]) == ("text/markdown", "text/plain")
+        assert (first["mime_type"], second["mime_type"]) == (
+            "text/markdown",
+            "text/plain",
+        )
         assert db.get(File, ids[0]).storage_key == first["storage_key"]
 
     def test_only_the_last_message_asks_for_the_project_to_be_named(
@@ -104,7 +111,9 @@ class TestEnqueueing:
 
         assert [m["is_last"] for m in aws_fakes.sqs.sent] == [False, False, True]
 
-    def test_nothing_is_embedded_by_the_web_request(self, client, aws_fakes, headers, production):
+    def test_nothing_is_embedded_by_the_web_request(
+        self, client, aws_fakes, headers, production
+    ):
         upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
         assert aws_fakes.bedrock.embed_calls == 0
 
@@ -113,7 +122,9 @@ class TestWorker:
     def test_a_queued_file_is_processed_into_searchable_chunks(
         self, client, db, aws_fakes, headers, production, flushes
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
 
         worker.handler(event(*aws_fakes.sqs.sent), None)
 
@@ -130,7 +141,9 @@ class TestWorker:
         self, client, db, aws_fakes, headers, production
     ):
         aws_fakes.bedrock.answer = '"Pricing and Support Notes"'
-        project_id, _ = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        project_id, _ = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
         assert db.get(Project, project_id).name == DEFAULT_PROJECT_NAME
 
         worker.handler(event(*aws_fakes.sqs.sent), None)
@@ -138,7 +151,9 @@ class TestWorker:
         db.expire_all()
         assert db.get(Project, project_id).name == "Pricing and Support Notes"
 
-    def test_a_whole_batch_of_records_is_processed(self, client, db, aws_fakes, headers, production):
+    def test_a_whole_batch_of_records_is_processed(
+        self, client, db, aws_fakes, headers, production
+    ):
         _, ids = upload_batch(
             client,
             aws_fakes,
@@ -153,7 +168,9 @@ class TestWorker:
     def test_a_duplicate_delivery_does_not_duplicate_chunks(
         self, client, db, aws_fakes, headers, production
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
         job = aws_fakes.sqs.sent[0]
 
         worker.handler(event(job), None)
@@ -161,11 +178,19 @@ class TestWorker:
         embeds_after_first = aws_fakes.bedrock.embed_calls
         worker.handler(event(job), None)
 
-        assert file_state(db, ids[0]) == (FileStatus.processed, None, chunks_after_first)
+        assert file_state(db, ids[0]) == (
+            FileStatus.processed,
+            None,
+            chunks_after_first,
+        )
         assert aws_fakes.bedrock.embed_calls == embeds_after_first
 
-    def test_the_same_message_twice_in_one_batch_is_safe(self, client, db, aws_fakes, headers, production):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+    def test_the_same_message_twice_in_one_batch_is_safe(
+        self, client, db, aws_fakes, headers, production
+    ):
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
         job = aws_fakes.sqs.sent[0]
 
         worker.handler(event(job, job), None)
@@ -179,9 +204,13 @@ class TestFailureHandling:
     def test_an_unreadable_file_is_marked_as_an_error_and_not_retried(
         self, client, db, aws_fakes, headers, production, flushes
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("bad.pdf", b"not a pdf", "application/pdf")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("bad.pdf", b"not a pdf", "application/pdf")]
+        )
 
-        worker.handler(event(*aws_fakes.sqs.sent), None)  # must not raise: retrying cannot help
+        worker.handler(
+            event(*aws_fakes.sqs.sent), None
+        )  # must not raise: retrying cannot help
 
         status, error, chunks = file_state(db, ids[0])
         assert status == FileStatus.error
@@ -193,7 +222,9 @@ class TestFailureHandling:
     def test_a_file_missing_from_storage_becomes_an_error(
         self, client, db, aws_fakes, headers, production
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
         job = aws_fakes.sqs.sent[0]
         aws_fakes.s3.objects.pop(job["storage_key"])
 
@@ -204,20 +235,28 @@ class TestFailureHandling:
     def test_an_embedding_outage_fails_the_message_so_sqs_retries_it(
         self, client, db, aws_fakes, headers, production, flushes
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
         aws_fakes.bedrock.embed_error = RuntimeError("bedrock throttled")
 
         with pytest.raises(RuntimeError, match="throttled"):
             worker.handler(event(*aws_fakes.sqs.sent), None)
 
         status, error, chunks = file_state(db, ids[0])
-        assert (status, error, chunks) == (FileStatus.error, "Could not process file", 0)
+        assert (status, error, chunks) == (
+            FileStatus.error,
+            "Could not process file",
+            0,
+        )
         assert flushes == [1]  # events are flushed even when the invocation fails
 
     def test_redelivery_after_the_outage_recovers_the_file(
         self, client, db, aws_fakes, headers, production
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
         job = aws_fakes.sqs.sent[0]
         aws_fakes.bedrock.embed_error = RuntimeError("bedrock throttled")
         with pytest.raises(RuntimeError):
@@ -234,7 +273,9 @@ class TestFailureHandling:
         self, client, db, aws_fakes, headers, production, monkeypatch
     ):
         long_text = ("Sentence number %d is here. " * 200) % tuple(range(200))
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.txt", long_text.encode(), "text/plain")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.txt", long_text.encode(), "text/plain")]
+        )
         original = aws_fakes.bedrock.invoke_model
         calls = {"n": 0}
 
@@ -259,7 +300,10 @@ class TestFailureHandling:
             client,
             aws_fakes,
             headers,
-            [("a.txt", b"first file words", "text/plain"), ("b.txt", b"second file words", "text/plain")],
+            [
+                ("a.txt", b"first file words", "text/plain"),
+                ("b.txt", b"second file words", "text/plain"),
+            ],
         )
         first, second = aws_fakes.sqs.sent
         original = aws_fakes.bedrock.invoke_model
@@ -280,25 +324,41 @@ class TestFailureHandling:
         worker.handler(event(first, second), None)
 
         assert [file_state(db, i) for i in ids] == [(FileStatus.processed, None, 1)] * 2
-        assert aws_fakes.bedrock.embed_calls == embeds_before + 1  # only the failed file
+        assert (
+            aws_fakes.bedrock.embed_calls == embeds_before + 1
+        )  # only the failed file
 
     def test_a_file_deleted_before_processing_fails_the_message(
         self, client, db, aws_fakes, headers, production
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("a.md", TEXT, "text/markdown")]
+        )
         job = aws_fakes.sqs.sent[0]
-        assert client.delete(f"/api/files/{ids[0]}", headers=headers).status_code in (200, 204)
-        aws_fakes.s3.put(job["storage_key"], TEXT)  # object still in the bucket when the worker runs
+        assert client.delete(f"/api/files/{ids[0]}", headers=headers).status_code in (
+            200,
+            204,
+        )
+        aws_fakes.s3.put(
+            job["storage_key"], TEXT
+        )  # object still in the bucket when the worker runs
 
         with pytest.raises(FileNotFoundError):
             worker.handler(event(job), None)
 
     @pytest.mark.parametrize(
         "record",
-        [{"body": "not json"}, {"body": "{}"}, {"body": json.dumps({"file_id": 1})}, {}],
+        [
+            {"body": "not json"},
+            {"body": "{}"},
+            {"body": json.dumps({"file_id": 1})},
+            {},
+        ],
         ids=["malformed-json", "empty-job", "missing-fields", "no-body"],
     )
-    def test_malformed_messages_raise_so_they_reach_the_dead_letter_queue(self, record, flushes):
+    def test_malformed_messages_raise_so_they_reach_the_dead_letter_queue(
+        self, record, flushes
+    ):
         with pytest.raises((ValueError, KeyError)):
             worker.handler({"Records": [record]}, None)
         assert flushes == [1]
@@ -310,7 +370,9 @@ class TestFailureHandling:
     def test_an_empty_file_is_processed_with_no_chunks_instead_of_failing(
         self, client, db, aws_fakes, headers, production
     ):
-        _, ids = upload_batch(client, aws_fakes, headers, [("empty.txt", b"   ", "text/plain")])
+        _, ids = upload_batch(
+            client, aws_fakes, headers, [("empty.txt", b"   ", "text/plain")]
+        )
 
         worker.handler(event(*aws_fakes.sqs.sent), None)
 

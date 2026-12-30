@@ -20,7 +20,10 @@ pytestmark = pytest.mark.rag_eval
 
 DATA = Path(__file__).parent / "data"
 DATASET = json.loads((DATA / "rag_eval.json").read_text())
-REFUSALS = {NO_CONTEXT_RESPONSE, "Sorry, I could not answer your question with the context provided."}
+REFUSALS = {
+    NO_CONTEXT_RESPONSE,
+    "Sorry, I could not answer your question with the context provided.",
+}
 
 
 @pytest.fixture
@@ -29,7 +32,13 @@ def corpus_project(client, make_user, semantic_aws):
     project_id = None
     for path in sorted((DATA / "rag_corpus").glob("*.md")):
         project_id, _, confirm = upload_and_confirm(
-            client, semantic_aws, headers, path.name, path.read_bytes(), "text/markdown", project_id
+            client,
+            semantic_aws,
+            headers,
+            path.name,
+            path.read_bytes(),
+            "text/markdown",
+            project_id,
         )
         assert confirm.status_code == 200, confirm.text
     files = client.get(f"/api/projects/{project_id}/files", headers=headers).json()
@@ -39,21 +48,29 @@ def corpus_project(client, make_user, semantic_aws):
 
 def ask(client, project_id, headers, question):
     res = client.post(
-        f"/api/projects/{project_id}/messages", json={"content": question}, headers=headers
+        f"/api/projects/{project_id}/messages",
+        json={"content": question},
+        headers=headers,
     )
     assert res.status_code == 200, res.text
     return res.json()
 
 
-def test_answerable_questions_are_grounded_in_the_expected_source(client, corpus_project):
+def test_answerable_questions_are_grounded_in_the_expected_source(
+    client, corpus_project
+):
     project_id, headers = corpus_project
     failures = []
 
     for case in DATASET["cases"]:
         answer = ask(client, project_id, headers, case["question"])
         cited_files = [c["fileName"] for c in answer["citations"]]
-        evidence_found = any(case["expected_evidence"] in c["content"] for c in answer["citations"])
-        keywords_found = all(k.lower() in answer["content"].lower() for k in case["answer_keywords"])
+        evidence_found = any(
+            case["expected_evidence"] in c["content"] for c in answer["citations"]
+        )
+        keywords_found = all(
+            k.lower() in answer["content"].lower() for k in case["answer_keywords"]
+        )
 
         problems = []
         if answer["content"] in REFUSALS:
@@ -77,9 +94,15 @@ def test_expected_evidence_is_ranked_first_by_retrieval(db, corpus_project):
     for case in DATASET["cases"]:
         retrieved = get_relevant_chunks(db, project_id, case["question"])
         if not retrieved or case["expected_evidence"] not in retrieved[0].content:
-            misses.append(f"{case['id']}: top chunk was {retrieved[0].content[:60]!r}" if retrieved else case["id"])
+            misses.append(
+                f"{case['id']}: top chunk was {retrieved[0].content[:60]!r}"
+                if retrieved
+                else case["id"]
+            )
 
-    assert not misses, "Expected evidence was not the top-ranked chunk:\n" + "\n".join(misses)
+    assert not misses, "Expected evidence was not the top-ranked chunk:\n" + "\n".join(
+        misses
+    )
 
 
 @pytest.mark.xfail(
@@ -91,7 +114,9 @@ def test_only_supporting_sources_are_cited(client, corpus_project):
     project_id, headers = corpus_project
     for case in DATASET["cases"]:
         answer = ask(client, project_id, headers, case["question"])
-        assert {c["fileName"] for c in answer["citations"]} == {case["expected_file"]}, case["id"]
+        assert {c["fileName"] for c in answer["citations"]} == {
+            case["expected_file"]
+        }, case["id"]
 
 
 def test_unanswerable_questions_are_refused_without_citations(client, corpus_project):

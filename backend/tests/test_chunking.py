@@ -71,7 +71,9 @@ def test_a_single_very_long_token_is_still_split():
 
 class TestMarkdownChunking:
     def test_each_heading_section_is_chunked_separately_and_keeps_its_heading(self):
-        text = "# Cats\n\nCats purr.\n\n## Diet\n\nCats eat fish.\n\n# Dogs\n\nDogs bark."
+        text = (
+            "# Cats\n\nCats purr.\n\n## Diet\n\nCats eat fish.\n\n# Dogs\n\nDogs bark."
+        )
         chunks = chunk_markdown(text)
         assert len(chunks) == 3
         assert chunks[0].startswith("# Cats")

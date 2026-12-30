@@ -8,7 +8,9 @@ MAX_USER_STORAGE = settings.MAX_USER_STORAGE
 
 accepted_mime_types = {
     "application/msword": (".doc",),
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (".docx",),
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (
+        ".docx",
+    ),
     "text/plain": (".txt",),
     "application/pdf": (".pdf",),
     "text/csv": (".csv",),

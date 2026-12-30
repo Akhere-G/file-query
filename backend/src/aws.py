@@ -34,12 +34,16 @@ def sqs_client():
 @lru_cache
 def bedrock_runtime_client():
     return boto3.client(
-        "bedrock-runtime", region_name=settings.AWS_REGION, config=Config(**CLIENT_CONFIG)
+        "bedrock-runtime",
+        region_name=settings.AWS_REGION,
+        config=Config(**CLIENT_CONFIG),
     )
 
 
 @lru_cache
 def bedrock_agent_client():
     return boto3.client(
-        "bedrock-agent-runtime", region_name="eu-central-1", config=Config(**CLIENT_CONFIG)
+        "bedrock-agent-runtime",
+        region_name="eu-central-1",
+        config=Config(**CLIENT_CONFIG),
     )

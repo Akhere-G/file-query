@@ -9,8 +9,10 @@ from src.features.files.file_model import File, FileStatus, Project
 from src.features.files.file_schema import ConfirmUploadRequest, FileCreate
 from src.settings import settings
 
+
 def convert_storage_to_GB(value: int):
     return value / (1024 * 1024 * 1024)
+
 
 load_dotenv()
 region_name = settings.AWS_REGION
