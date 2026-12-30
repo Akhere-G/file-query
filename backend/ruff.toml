@@ -11,3 +11,6 @@ ignore = [
 
 [lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends"]
+
+[lint.pyflakes]
+allowed-unused-imports = ["src.models"]

@@ -11,11 +11,11 @@ from langchain_text_splitters import (
 )
 from mypy_boto3_sqs.client import SQSClient
 from sqlalchemy import select
+import src.models
 from src import analytics, aws
 from src.database import SessionLocal, get_db
 from src.exceptions import ProcessingLimitError
 from src.features.auth.user_model import User
-from src.features.chat.message_model import Citation, Message
 from src.features.files.embedding_service import generate_embedding, get_response
 from src.features.files.file_extraction_service import extract_file
 from src.features.files.file_model import (

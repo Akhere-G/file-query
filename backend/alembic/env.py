@@ -5,9 +5,7 @@ from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
 from src.database import Base
-from src.features.auth.user_model import User
-from src.features.chat.message_model import Citation, Message, MessageOwner
-from src.features.files.file_model import Chunk, File, Project
+import src.models
 
 load_dotenv()
 

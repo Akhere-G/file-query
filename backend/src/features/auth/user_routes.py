@@ -7,7 +7,6 @@ from src.features.auth import user_service
 from src.features.auth.user_model import User as UserModel
 from src.features.auth.user_schema import Token, User, UserCreate, UserLogin
 from src.limiter import limiter
-from src.settings import settings
 
 router = APIRouter(prefix="/api/auth", tags=["Users"])
 

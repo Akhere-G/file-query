@@ -1,9 +1,8 @@
 from sqlalchemy import select
 from src.database import SessionLocal
-from src.features.auth.user_model import User
-from src.features.chat.message_model import Citation, Message
+import src.models
 from src.features.files.embedding_service import get_response
-from src.features.files.file_model import Chunk, File, FileStatus, Project
+from src.features.files.file_model import Chunk
 
 
 def main() -> None:

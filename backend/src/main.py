@@ -1,9 +1,9 @@
 import logging
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy.exc import SQLAlchemyError
 from src.exceptions import AppError
@@ -58,9 +58,7 @@ def create_exception_handlers(app: FastAPI):
 
 
 def register_models():
-    from src.features.auth.user_model import User
-    from src.features.chat.message_model import Citation, Message, MessageOwner
-    from src.features.files.file_model import Chunk, File, Project
+    import src.models
 
 
 def configure_app(app: FastAPI):
