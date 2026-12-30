@@ -46,31 +46,37 @@ def add_project(db, user_id, name="Project"):
 def add_file_with_chunks(
     db, project_id, texts, name="doc.md", embed=True, status=FileStatus.processed
 ):
-    """Insert a file and one chunk per text. `embed` uses the same bag-of-words embedder as
-    the semantic fakes, so query/chunk similarity is deterministic."""
+    """Insert a file and one chunk per text. `embed` uses the same bag-of-words
+    embedder as the semantic fakes, so query/chunk similarity is deterministic."""
     from uuid import uuid4
 
     from tests.fakes import bag_of_words_vector
 
+    total_size = 0
+    for text in texts:
+        total_size += len(text)
     file = File(
         name=name,
         mime_type="text/markdown",
-        size=sum(len(t) for t in texts) or 1,
+        size=total_size or 1,
         status=status,
         storage_key=f"test/{project_id}/{uuid4()}",
         project_id=project_id,
     )
     db.add(file)
     db.flush()
-    chunks = [
-        Chunk(
+    chunks = []
+    for text in texts:
+        chunk = Chunk(
             file_id=file.id,
             content=text,
             title=text.split(".")[0][:100],
             embedding=bag_of_words_vector(text) if embed else None,
         )
-        for text in texts
-    ]
+        chunks.append(chunk)
     db.add_all(chunks)
     db.commit()
-    return file.id, [chunk.id for chunk in chunks]
+    chunk_ids = []
+    for chunk in chunks:
+        chunk_ids.append(chunk.id)
+    return file.id, chunk_ids

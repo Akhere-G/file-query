@@ -1,8 +1,9 @@
 """Upload -> SQS -> Lambda worker -> database, with S3/SQS/Bedrock faked.
 
-In production /api/files/confirm only enqueues one SQS message per file; the Lambda handler
-(`file_embedding_worker.handler`) then processes them. These tests drive both halves, including
-the at-least-once delivery behaviour SQS gives us: duplicates, retries and partial batches.
+In production /api/files/confirm only enqueues one SQS message per file; the Lambda
+handler (`file_embedding_worker.handler`) then processes them. These tests drive both
+halves, including the at-least-once delivery behaviour SQS gives us: duplicates,
+retries and partial batches.
 """
 
 import json
@@ -20,7 +21,10 @@ from src.features.files.file_model import (
 from src.settings import settings
 from tests.helpers import upload_and_confirm
 
-TEXT = b"# Pricing\n\nThe starter plan costs nine euros per month.\n\n# Support\n\nSupport answers within one day."
+TEXT = (
+    b"# Pricing\n\nThe starter plan costs nine euros per month.\n\n"
+    b"# Support\n\nSupport answers within one day."
+)
 
 
 @pytest.fixture
@@ -45,20 +49,21 @@ def event(*jobs):
 
 
 def upload_batch(client, aws_fakes, headers, files, project_id=None):
-    """Upload and confirm several files in one request; returns (project_id, file ids)."""
+    """Upload and confirm several files in one request; returns (project_id, ids)."""
     url = "/api/files" + (f"?project_id={project_id}" if project_id else "")
-    res = client.post(
-        url,
-        json=[{"name": n, "mimeType": m, "size": len(d)} for n, d, m in files],
-        headers=headers,
-    )
+    uploads = []
+    for name, data, mime_type in files:
+        uploads.append({"name": name, "mimeType": mime_type, "size": len(data)})
+    res = client.post(url, json=uploads, headers=headers)
     assert res.status_code == 200, res.text
     for presigned, (_, data, _) in zip(res.json()["files"], files):
         aws_fakes.s3.put(presigned["key"], data)
-    ids = [f["id"] for f in res.json()["files"]]
-    confirm = client.post(
-        "/api/files/confirm", json=[{"id": i} for i in ids], headers=headers
-    )
+    ids = []
+    confirmations = []
+    for uploaded in res.json()["files"]:
+        ids.append(uploaded["id"])
+        confirmations.append({"id": uploaded["id"]})
+    confirm = client.post("/api/files/confirm", json=confirmations, headers=headers)
     assert confirm.status_code == 200, confirm.text
     return res.json()["projectId"], ids
 

@@ -109,8 +109,8 @@ def test_validation_errors_are_422_with_field_details(http):
 
 @pytest.mark.xfail(
     strict=True,
-    reason="Known bug: file_embedding_worker_local omits project_id and is_last, so process_file "
-    "raises KeyError on job['is_last'] after embedding",
+    reason="Known bug: file_embedding_worker_local omits project_id and is_last, "
+    "so process_file raises KeyError on job['is_last'] after embedding",
 )
 def test_local_worker_cli_builds_a_complete_job():
     """The CLI must pass everything process_file reads (project_id, is_last)."""
