@@ -1,0 +1,23 @@
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  commands:
+    block-dumps:
+      glob: "**/*.{dump,sql,bak}"
+      run: 'echo "Database dumps and backups stay out of git, unstage them: {staged_files}" && exit 1'
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact --no-banner --verbose
+    backend-ruff:
+      root: backend/
+      glob: "backend/**/*.py"
+      run: venv/bin/ruff check --force-exclude {staged_files} && venv/bin/ruff format --check --force-exclude {staged_files}
+    frontend-eslint:
+      root: frontend/
+      glob: "frontend/**/*.{js,jsx,mjs,cjs,ts,tsx}"
+      run: npx --no-install eslint --no-warn-ignored {staged_files}
+
+commit-msg:
+  commands:
+    commit-message:
+      run: sh scripts/check-commit-msg.sh {1}

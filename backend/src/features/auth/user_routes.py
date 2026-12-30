@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+
 from src.database import get_db
 from src.exceptions import ConflictError, InvalidCredentialsError
 from src.features.auth import user_service

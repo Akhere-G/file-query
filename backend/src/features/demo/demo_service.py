@@ -1,6 +1,7 @@
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 
 import redis
+
 from src.exceptions import TooManyRequestsError
 from src.features.chat.chat_schema import MessageResponse
 from src.features.files.file_model import Chunk

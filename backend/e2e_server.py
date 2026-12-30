@@ -14,10 +14,10 @@ import os
 import time
 from typing import Annotated
 
-from e2e_environment import DATABASE_URL, PORT, PUBLIC_URL
 from fastapi import File, Form, HTTPException, UploadFile
 from sqlalchemy import text
 
+from e2e_environment import DATABASE_URL, PORT, PUBLIC_URL
 from src import aws
 from src.database import Base, engine
 from src.features.demo import demo_service

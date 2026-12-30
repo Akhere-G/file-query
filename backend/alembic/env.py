@@ -4,8 +4,8 @@ from logging.config import fileConfig
 from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
-from src.database import Base
-import src.models
+
+from src.database import Base, register_models
 
 load_dotenv()
 
@@ -25,6 +25,7 @@ if not database_url:
 
 config.set_main_option("sqlalchemy.url", database_url)
 
+register_models()
 target_metadata = Base.metadata
 
 

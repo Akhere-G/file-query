@@ -2,6 +2,7 @@ from functools import lru_cache
 
 import boto3
 from botocore.config import Config
+
 from src.settings import settings
 
 CLIENT_CONFIG = {

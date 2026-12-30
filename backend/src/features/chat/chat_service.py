@@ -4,6 +4,7 @@ import time
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
+
 from src import analytics
 from src.features.chat.message_model import Message, MessageOwner
 from src.features.files.embedding_service import (

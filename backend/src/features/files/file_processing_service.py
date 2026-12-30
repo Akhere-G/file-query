@@ -11,7 +11,7 @@ from langchain_text_splitters import (
 )
 from mypy_boto3_sqs.client import SQSClient
 from sqlalchemy import select
-import src.models
+
 from src import analytics, aws
 from src.database import SessionLocal, get_db
 from src.exceptions import ProcessingLimitError

@@ -97,6 +97,14 @@ The suite has three levels. None of them call AWS or any AI service: S3, SQS and
 | Integration | `backend/tests` (`-m integration`), component tests in `frontend` | API endpoints, database behaviour, project/user isolation, hybrid retrieval and ranking, grounded answers and citations, the SQS/Lambda worker (duplicates, retries, failures), upload/chat/citation UI states |
 | End to end | `frontend/e2e` (Playwright) | Register, upload a document, wait for processing, ask a question, open the cited source; refusal without evidence; project isolation; auth guards |
 
+### Git hooks
+
+[lefthook](lefthook.yml) runs Gitleaks, Ruff and ESLint on staged files, blocks `*.dump`, `*.sql` and `*.bak` files, and checks commit messages. Set it up once per clone:
+
+```bash
+brew install lefthook gitleaks && lefthook install
+```
+
 ### Running the tests
 
 Prerequisites: Docker, a Python virtualenv at `backend/venv` with `requirements-dev.txt` installed, Node 22+.

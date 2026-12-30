@@ -3,6 +3,7 @@ import hmac
 import logging
 
 from posthog import Posthog
+
 from src.settings import settings
 
 logger = logging.getLogger(__name__)

@@ -6,6 +6,7 @@ from mypy_boto3_bedrock_agent_runtime.client import (
     AgentsforBedrockRuntimeClient,
 )
 from mypy_boto3_bedrock_runtime.client import BedrockRuntimeClient
+
 from src import aws
 from src.features.files.file_model import Chunk
 from src.settings import settings

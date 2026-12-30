@@ -1,10 +1,18 @@
-from datetime import datetime, UTC
+import importlib
+from datetime import UTC, datetime
 
 from sqlalchemy import DateTime, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
 from src.settings import settings
 
 DATABASE_URL = settings.DATABASE_URL
+
+MODEL_MODULES = (
+    "src.features.auth.user_model",
+    "src.features.chat.message_model",
+    "src.features.files.file_model",
+)
 
 
 class Base(DeclarativeBase):
@@ -21,6 +29,11 @@ class Base(DeclarativeBase):
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=1800)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+def register_models():
+    for module in MODEL_MODULES:
+        importlib.import_module(module)
 
 
 def get_db():

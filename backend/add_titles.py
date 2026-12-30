@@ -1,11 +1,12 @@
 from sqlalchemy import select
-from src.database import SessionLocal
-import src.models
+
+from src.database import SessionLocal, register_models
 from src.features.files.embedding_service import get_response
 from src.features.files.file_model import Chunk
 
 
 def main() -> None:
+    register_models()
     with SessionLocal() as db:
         chunks = db.scalars(select(Chunk)).all()
 

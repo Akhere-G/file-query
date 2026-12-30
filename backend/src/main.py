@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy.exc import SQLAlchemyError
+
+from src.database import register_models
 from src.exceptions import AppError
 from src.features.auth import user_routes
 from src.features.chat import chat_routes
@@ -55,10 +57,6 @@ def create_exception_handlers(app: FastAPI):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"detail": "Something went wrong. Please try again."},
         )
-
-
-def register_models():
-    import src.models
 
 
 def configure_app(app: FastAPI):
